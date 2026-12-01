@@ -1,11 +1,14 @@
+import { useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import { Download } from 'lucide-react'
 import { useGame } from '../store/GameContext'
+import { SnowflakeDot } from '../components/HolidayAccents'
 import {
-  CapsuleEmblem,
-  HollySprig,
-  SnowflakeDot,
-} from '../components/HolidayAccents'
+  CapsuleBottomBowl,
+  CapsuleSplitTop,
+  PatternedCapsuleClosed,
+  RibbonBowCrest,
+} from '../components/illustrations/CapsuleArt'
 
 export function RevealScreen() {
   const {
@@ -15,6 +18,18 @@ export function RevealScreen() {
     savePendingCapsuleToWallet,
     setActiveScreen,
   } = useGame()
+
+  const [isCracking, setIsCracking] = useState(false)
+  const crackTimerRef = useRef<number | null>(null)
+
+  useEffect(() => {
+    setIsCracking(false)
+    return () => {
+      if (crackTimerRef.current !== null) {
+        window.clearTimeout(crackTimerRef.current)
+      }
+    }
+  }, [pendingCoupon?.id])
 
   if (!pendingCoupon) {
     return (
@@ -31,90 +46,143 @@ export function RevealScreen() {
     )
   }
 
-  // Stage 3A: Closed capsule waiting to be tapped/cracked open
+  const handleTapCapsule = () => {
+    if (isCracking) return
+    setIsCracking(true)
+    crackTimerRef.current = window.setTimeout(() => {
+      setIsCracking(false)
+      crackPendingCapsule()
+    }, 260)
+  }
+
+  // Stage 3A: Closed patterned capsule hovering & wiggling until she cracks it open
   if (!progress.pendingCapsuleCracked) {
     return (
-      <div className="flex-1 flex flex-col items-center justify-center text-center py-6 space-y-6">
-        <div className="flex items-center gap-5 opacity-80">
+      <div className="flex-1 flex flex-col items-center justify-center text-center py-4 space-y-5 relative">
+        {/* Ambient drifting snowflakes & gold sparkles */}
+        <div
+          aria-hidden="true"
+          className="flex items-center gap-8 text-gold opacity-85"
+        >
           <SnowflakeDot className="w-4 h-4" />
+          <span className="text-sm">✦</span>
           <SnowflakeDot className="w-5 h-5" />
+          <span className="text-xs">✦</span>
           <SnowflakeDot className="w-4 h-4" />
         </div>
 
         <motion.button
           type="button"
           id="btn-crack-capsule"
-          onClick={crackPendingCapsule}
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.92, rotate: -6 }}
-          animate={{ rotate: [0, -3, 3, -2, 0] }}
-          transition={{ duration: 1.8, repeat: Infinity, repeatDelay: 0.9 }}
+          onClick={handleTapCapsule}
+          whileHover={!isCracking ? { scale: 1.04 } : undefined}
+          whileTap={{ scale: 0.91 }}
+          animate={
+            isCracking
+              ? {
+                  scale: [1, 1.12, 0.9, 1.16],
+                  rotate: [0, -9, 9, -6],
+                }
+              : {
+                  y: [0, -6, 0],
+                  rotate: [0, -4, 4, -2, 0],
+                }
+          }
+          transition={
+            isCracking
+              ? { duration: 0.25, ease: 'easeOut' }
+              : { duration: 2.2, repeat: Infinity, repeatDelay: 0.4, ease: 'easeInOut' }
+          }
           aria-label="Tap to crack open capsule"
-          className="relative p-6 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-cranberry cursor-pointer"
+          className="relative p-2 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-cranberry cursor-pointer"
         >
-          <CapsuleEmblem
+          <PatternedCapsuleClosed
             style={pendingCoupon.capsuleStyle}
-            className="w-36 h-36 drop-shadow-[0_14px_22px_rgba(46,42,39,0.2)]"
+            cracking={isCracking}
+            className="w-48 h-48 drop-shadow-[0_12px_20px_rgba(46,42,39,0.16)]"
           />
         </motion.button>
 
         <div className="space-y-1.5">
-          <h1 className="font-display text-[24px] font-semibold text-ink">
+          <h1 className="font-display text-[25px] leading-snug font-semibold text-ink">
             You got a capsule!
           </h1>
-          <p className="text-sm text-ink-muted">Tap the capsule to crack it open</p>
+          <p className="text-sm text-ink-muted">
+            {isCracking ? 'Cracking open...' : 'Tap to crack it open'}
+          </p>
         </div>
       </div>
     )
   }
 
-  // Stage 3B: Cracked open -> prize ticket reveal + Save to Wallet
+  // Stage 3B: Cracked top halves + tilted bow-topped scalloped ticket + bottom bowl
   return (
-    <div className="flex-1 flex flex-col justify-between items-center text-center py-4 gap-5">
-      <div className="flex items-center gap-3 text-xs uppercase tracking-[0.2em] text-ink-muted font-semibold">
-        <SnowflakeDot className="w-4 h-4" />
-        <span>Capsule Opened</span>
-        <SnowflakeDot className="w-4 h-4" />
-      </div>
+    <div className="flex-1 flex flex-col justify-between items-center text-center py-2 gap-3 relative">
+      {/* Splitting top halves & burst sparkles */}
+      <CapsuleSplitTop style={pendingCoupon.capsuleStyle} />
 
+      {/* Bow-topped scalloped date coupon ticket */}
       <motion.div
-        initial={{ opacity: 0, scale: 0.88, y: 12 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        transition={{ type: 'spring', stiffness: 260, damping: 20 }}
-        className="w-full space-y-4"
+        initial={{ opacity: 0, scale: 0.72, y: 28, rotate: -6 }}
+        animate={{ opacity: 1, scale: 1, y: 0, rotate: -1.8 }}
+        transition={{ type: 'spring', stiffness: 250, damping: 18, delay: 0.06 }}
+        className="w-full max-w-[310px] relative"
       >
-        <div className="relative stationery-card rounded-[24px] px-6 py-7 border-2 border-dashed border-gold bg-paper">
-          <div className="flex items-center justify-center gap-2 mb-3">
-            <HollySprig className="w-6 h-6" />
-            <span className="text-[11px] uppercase tracking-[0.2em] font-bold text-cranberry">
-              {pendingCoupon.eyebrow}
-            </span>
-            <HollySprig className="w-6 h-6" flip />
-          </div>
+        <RibbonBowCrest />
 
-          <p className="text-3xl mb-2" aria-hidden="true">
-            {pendingCoupon.emoji}
+        <div className="relative rounded-[20px] bg-paper border-[2px] border-ink/75 px-6 py-6 shadow-[0_14px_28px_-14px_rgba(46,42,39,0.3)]">
+          {/* Decorative ticket side notches */}
+          <span
+            aria-hidden="true"
+            className="absolute -left-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-paper border-r-[2px] border-ink/75"
+          />
+          <span
+            aria-hidden="true"
+            className="absolute -right-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-paper border-l-[2px] border-ink/75"
+          />
+          {/* Fine dashed inner frame */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-2 rounded-[14px] border border-dashed border-gold"
+          />
+
+          <p className="relative z-10 text-[11px] uppercase tracking-[0.2em] font-bold text-cranberry mb-1.5">
+            {pendingCoupon.eyebrow}
           </p>
 
-          <h1 className="font-display text-[26px] leading-tight font-bold text-ink mb-2">
-            {pendingCoupon.title}
+          <h1 className="relative z-10 font-display text-[26px] leading-tight font-bold text-ink mb-2">
+            {pendingCoupon.title}{' '}
+            <span aria-hidden="true" className="inline-block align-baseline text-2xl">
+              {pendingCoupon.emoji}
+            </span>
           </h1>
 
-          <p className="text-sm text-ink-muted leading-relaxed">
+          <p className="relative z-10 text-xs text-ink-muted leading-relaxed">
             {pendingCoupon.description}
           </p>
         </div>
       </motion.div>
 
-      <button
+      {/* Resting bottom capsule bowl */}
+      <div className="relative flex items-center justify-center gap-4">
+        <SnowflakeDot className="w-4 h-4 opacity-70" />
+        <CapsuleBottomBowl style={pendingCoupon.capsuleStyle} />
+        <SnowflakeDot className="w-4 h-4 opacity-70" />
+      </div>
+
+      {/* Save to Wallet CTA */}
+      <motion.button
         type="button"
         id="btn-save-to-wallet"
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.22, duration: 0.28 }}
         onClick={savePendingCapsuleToWallet}
         className="stationery-pill w-full py-3.5 px-6 rounded-full bg-evergreen text-paper text-sm font-semibold inline-flex items-center justify-center gap-2 hover:bg-evergreen-deep"
       >
         <span>Save to Wallet</span>
         <Download className="w-4 h-4" />
-      </button>
+      </motion.button>
     </div>
   )
 }

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { motion } from 'framer-motion'
 import { HelpCircle, LogOut, Sparkles, Ticket, Wallet } from 'lucide-react'
 import { useGame } from '../store/GameContext'
 import type { ScreenId } from '../types/game'
@@ -84,8 +85,12 @@ export function AppShell({ children }: AppShellProps) {
               </button>
             </div>
 
-            <div
+            <motion.div
+              key={progress.coins}
               id="coin-balance-pill"
+              initial={{ scale: 1.14 }}
+              animate={{ scale: 1 }}
+              transition={{ type: 'spring', stiffness: 360, damping: 20 }}
               className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-semibold tracking-tight transition-colors ${
                 canAffordPull
                   ? 'bg-gold-soft border-gold text-ink'
@@ -96,7 +101,7 @@ export function AppShell({ children }: AppShellProps) {
               <span>
                 {progress.coins} / {coinsPerPull} Coins
               </span>
-            </div>
+            </motion.div>
           </header>
         )}
 

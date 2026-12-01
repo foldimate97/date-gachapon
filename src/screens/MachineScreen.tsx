@@ -1,14 +1,18 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowRight, RotateCw, Sparkles } from 'lucide-react'
+import { motion } from 'framer-motion'
+import { ArrowRight, Sparkles } from 'lucide-react'
 import { useGame } from '../store/GameContext'
 import {
-  CapsuleEmblem,
   GoldCoinIcon,
   HollySprig,
   SnowflakeDot,
 } from '../components/HolidayAccents'
-
-type MachineStage = 'ready' | 'coins-inserted' | 'shuffling'
+import { PatternedCapsuleClosed } from '../components/illustrations/CapsuleArt'
+import {
+  GachaponMachineSvg,
+  type MachineAnimStage,
+} from '../components/illustrations/GachaponMachineSvg'
+import type { CouponItem } from '../types/game'
 
 export function MachineScreen() {
   const {
@@ -22,23 +26,35 @@ export function MachineScreen() {
     setActiveScreen,
   } = useGame()
 
-  const [stage, setStage] = useState<MachineStage>('ready')
-  const timerRef = useRef<number | null>(null)
+  const [stage, setStage] = useState<MachineAnimStage>('ready')
+  const [droppedCoupon, setDroppedCoupon] = useState<CouponItem | null>(null)
+  const timersRef = useRef<number[]>([])
+
+  const clearTimers = () => {
+    for (const id of timersRef.current) {
+      window.clearTimeout(id)
+    }
+    timersRef.current = []
+  }
 
   useEffect(() => {
-    return () => {
-      if (timerRef.current !== null) {
-        window.clearTimeout(timerRef.current)
-      }
-    }
+    return () => clearTimers()
   }, [])
+
+  const schedule = (fn: () => void, ms: number) => {
+    const id = window.setTimeout(fn, ms)
+    timersRef.current.push(id)
+  }
 
   const coinsPerPull = content.settings.coinsPerPull
   const coinsNeeded = Math.max(0, coinsPerPull - progress.coins)
 
   const handleInsertCoins = () => {
     if (!canAffordPull || stage !== 'ready') return
-    setStage('coins-inserted')
+    setStage('inserting')
+    schedule(() => {
+      setStage('coins-inserted')
+    }, 640)
   }
 
   const handleTurnCrank = () => {
@@ -48,17 +64,34 @@ export function MachineScreen() {
       setStage('ready')
       return
     }
+    setDroppedCoupon(pulled)
     setStage('shuffling')
-    timerRef.current = window.setTimeout(() => {
+
+    // Tumble capsules in globe -> drop won capsule visibly into chute -> open Screen 3
+    schedule(() => {
+      setStage('dropped')
+    }, 1250)
+
+    schedule(() => {
       setStage('ready')
+      setDroppedCoupon(null)
       setActiveScreen('reveal')
-    }, 1050)
+    }, 1900)
   }
 
-  if (pendingCoupon && stage !== 'shuffling') {
+  // If user returned to Machine while an unopened capsule is waiting (and not mid-animation)
+  if (pendingCoupon && stage === 'ready') {
     return (
-      <div className="flex-1 flex flex-col items-center justify-center text-center space-y-5">
-        <CapsuleEmblem style={pendingCoupon.capsuleStyle} className="w-20 h-20" />
+      <div className="flex-1 flex flex-col items-center justify-center text-center space-y-5 py-4">
+        <motion.div
+          animate={{ rotate: [-3, 3, -3], y: [0, -4, 0] }}
+          transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
+        >
+          <PatternedCapsuleClosed
+            style={pendingCoupon.capsuleStyle}
+            className="w-36 h-36"
+          />
+        </motion.div>
         <div className="space-y-1.5">
           <h1 className="font-display text-2xl font-semibold text-ink">
             A Capsule Is Waiting!
@@ -80,14 +113,24 @@ export function MachineScreen() {
     )
   }
 
-  if (allCouponsCollected) {
+  // Emptied-globe celebration state once all coupons are collected
+  if (allCouponsCollected && stage === 'ready') {
     return (
-      <div className="flex-1 flex flex-col items-center justify-center text-center py-6">
-        <div className="stationery-card rounded-[26px] px-6 py-8 space-y-4 w-full">
+      <div className="flex-1 flex flex-col items-center justify-center text-center py-4 gap-4">
+        <div className="w-44 opacity-85 pointer-events-none">
+          <GachaponMachineSvg
+            remainingCoupons={[]}
+            droppedCapsuleStyle={null}
+            stage="ready"
+            canTurnCrank={false}
+            onCrankClick={() => {}}
+          />
+        </div>
+        <div className="stationery-card rounded-[26px] px-6 py-6 space-y-3 w-full">
           <div className="flex items-center justify-center gap-2">
-            <HollySprig className="w-7 h-7" />
-            <SnowflakeDot className="w-5 h-5" />
-            <HollySprig className="w-7 h-7" flip />
+            <HollySprig className="w-6 h-6" />
+            <SnowflakeDot className="w-4 h-4" />
+            <HollySprig className="w-6 h-6" flip />
           </div>
           <h1 className="font-display text-2xl font-semibold text-ink">
             {content.meta.allCollectedTitle}
@@ -108,91 +151,82 @@ export function MachineScreen() {
     )
   }
 
+  // Keep the pulled capsule tumbling inside the dome until it drops visibly into the chute
+  const globeCoupons =
+    stage === 'shuffling' && droppedCoupon
+      ? [droppedCoupon, ...remainingCoupons]
+      : remainingCoupons
+
+  const remainingDisplayCount =
+    stage === 'shuffling' && droppedCoupon
+      ? remainingCoupons.length + 1
+      : remainingCoupons.length
+
   return (
-    <div className="flex-1 flex flex-col justify-between gap-4">
-      <div className="text-center space-y-1">
+    <div className="flex-1 flex flex-col justify-between gap-2 relative">
+      {/* Subtle corner festive accents */}
+      <HollySprig className="w-6 h-6 absolute top-0 left-0 opacity-85 pointer-events-none" />
+      <SnowflakeDot className="w-4 h-4 absolute top-1 right-1 opacity-75 pointer-events-none" />
+
+      <div className="text-center space-y-0.5 pt-0.5">
         <p className="text-[11px] uppercase tracking-[0.18em] text-ink-muted font-semibold">
-          {remainingCoupons.length} of {content.coupons.length} Capsules Inside
+          {remainingDisplayCount} of {content.coupons.length} Capsules Inside
         </p>
-        <h1 className="font-display text-[24px] font-semibold text-ink">
+        <h1 className="font-display text-[23px] font-semibold text-ink">
           Holiday Capsule Machine
         </h1>
       </div>
 
-      {/* Phase 1 boutique machine skeleton (full layered SVG + physics in Phase 2) */}
-      <div className="stationery-card rounded-[28px] p-5 flex flex-col items-center gap-4">
-        {/* Glass globe */}
-        <div className="relative w-52 h-44 rounded-[48%] bg-frost/25 border-2 border-ink/25 flex flex-wrap items-center justify-center gap-2 p-5 overflow-hidden">
-          {remainingCoupons.map((coupon) => (
-            <div
-              key={coupon.id}
-              className={stage === 'shuffling' ? 'animate-bounce' : ''}
-            >
-              <CapsuleEmblem style={coupon.capsuleStyle} className="w-10 h-10" />
-            </div>
-          ))}
-        </div>
-
-        {/* Machine body with coin slot & crank */}
-        <div className="w-52 rounded-2xl bg-cranberry/85 border-2 border-ink/25 p-4 text-paper space-y-3">
-          <div className="flex items-center justify-between">
-            <div className="text-[11px] font-semibold text-paper/85">
-              {stage === 'coins-inserted'
-                ? 'Coins inserted!'
-                : stage === 'shuffling'
-                  ? 'Dropping...'
-                  : `${coinsPerPull} Coins / Pull`}
-            </div>
-            <div className="w-4 h-7 rounded bg-gold-soft border border-ink/40 flex items-center justify-center">
-              <div className="w-1 h-4 rounded-full bg-ink/70" />
-            </div>
-          </div>
-
-          <div className="flex items-center justify-center">
-            <button
-              type="button"
-              id="btn-turn-crank"
-              disabled={stage !== 'coins-inserted'}
-              onClick={handleTurnCrank}
-              aria-label="Turn the gachapon crank"
-              className={`w-16 h-16 rounded-full border-2 border-ink/40 flex items-center justify-center transition-transform ${
-                stage === 'coins-inserted'
-                  ? 'bg-gold-soft text-ink shadow-md hover:scale-105 active:rotate-90 cursor-pointer'
-                  : stage === 'shuffling'
-                    ? 'bg-gold-soft text-ink animate-spin'
-                    : 'bg-paper/80 text-ink/40 cursor-not-allowed'
-              }`}
-            >
-              <RotateCw className="w-7 h-7" />
-            </button>
-          </div>
-
-          <div className="flex items-center justify-between pt-1">
-            <div className="w-11 h-9 rounded-t-xl bg-ink/80 border border-ink/50" />
-            <span className="text-[10px] uppercase tracking-widest text-paper/80">
-              {stage === 'shuffling' ? 'Click! Crank!' : 'Boutique No. 25'}
-            </span>
-          </div>
-        </div>
+      {/* Layered bespoke illustrated SVG Gachapon Machine */}
+      <div className="my-auto py-1">
+        <GachaponMachineSvg
+          remainingCoupons={globeCoupons}
+          droppedCapsuleStyle={droppedCoupon?.capsuleStyle ?? null}
+          stage={stage}
+          canTurnCrank={stage === 'coins-inserted'}
+          onCrankClick={handleTurnCrank}
+        />
       </div>
 
-      {/* Action footer */}
-      <div className="space-y-2">
-        {stage === 'shuffling' ? (
+      {/* Stage-driven action footer */}
+      <div className="space-y-1.5">
+        {stage === 'inserting' && (
+          <div className="py-3 px-4 rounded-full bg-gold-soft/75 border border-gold text-center text-sm font-semibold text-ink inline-flex items-center justify-center gap-2 w-full">
+            <GoldCoinIcon className="w-4 h-4 animate-bounce" />
+            <span>Dropping coins into the slot...</span>
+          </div>
+        )}
+
+        {stage === 'shuffling' && (
           <div className="py-3 px-4 rounded-full bg-paper-warm border border-ink/15 text-center text-sm font-semibold text-ink inline-flex items-center justify-center gap-2 w-full">
-            <Sparkles className="w-4 h-4 text-gold" />
+            <Sparkles className="w-4 h-4 text-gold animate-pulse" />
             <span>Shuffling your surprise...</span>
           </div>
-        ) : stage === 'coins-inserted' ? (
-          <button
-            type="button"
-            id="btn-crank-cta"
-            onClick={handleTurnCrank}
-            className="stationery-pill w-full py-3 px-5 rounded-full bg-cranberry text-paper text-sm font-semibold hover:bg-cranberry-deep"
-          >
-            Turn the Crank!
-          </button>
-        ) : canAffordPull ? (
+        )}
+
+        {stage === 'dropped' && (
+          <div className="py-3 px-4 rounded-full bg-evergreen-soft/75 border border-evergreen/40 text-center text-sm font-semibold text-evergreen-deep inline-flex items-center justify-center gap-2 w-full">
+            <span>Click! Crank! A capsule dropped!</span>
+          </div>
+        )}
+
+        {stage === 'coins-inserted' && (
+          <div className="space-y-1.5">
+            <button
+              type="button"
+              id="btn-crank-cta"
+              onClick={handleTurnCrank}
+              className="stationery-pill w-full py-3 px-5 rounded-full bg-cranberry text-paper text-sm font-semibold hover:bg-cranberry-deep"
+            >
+              Turn the Crank!
+            </button>
+            <p className="text-center text-[11px] text-ink-muted">
+              Tap the crank handle or button to shuffle &amp; drop
+            </p>
+          </div>
+        )}
+
+        {stage === 'ready' && canAffordPull && (
           <button
             type="button"
             id="btn-insert-coins"
@@ -202,7 +236,9 @@ export function MachineScreen() {
             <GoldCoinIcon className="w-4 h-4" />
             <span>Insert {coinsPerPull} Coins</span>
           </button>
-        ) : (
+        )}
+
+        {stage === 'ready' && !canAffordPull && (
           <button
             type="button"
             id="btn-need-more-coins"
