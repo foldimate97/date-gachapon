@@ -58,8 +58,8 @@ export function AppShell({ children }: AppShellProps) {
     activeScreen === 'reveal' ? 'machine' : activeScreen
 
   return (
-    <div className="min-h-[100dvh] w-full flex justify-center sm:py-6 sm:px-4">
-      <div className="paper-surface relative w-full max-w-[390px] min-h-[100dvh] sm:min-h-[780px] sm:max-h-[844px] sm:rounded-[34px] sm:border sm:border-ink/15 sm:shadow-[0_24px_60px_-24px_rgba(46,42,39,0.35)] flex flex-col overflow-hidden">
+    <div className="min-h-[100dvh] w-full flex justify-center sm:items-center sm:py-6 sm:px-4">
+      <div className="paper-surface relative w-full max-w-[390px] h-[100dvh] sm:h-[812px] sm:max-h-[calc(100dvh-3rem)] sm:rounded-[34px] sm:border sm:border-ink/15 sm:shadow-[0_24px_60px_-24px_rgba(46,42,39,0.35)] flex flex-col overflow-hidden">
         {showChrome && (
           <header className="safe-top px-4 pb-2 flex items-center justify-between gap-2 border-b border-ink/10 bg-paper/90 backdrop-blur-sm z-20">
             <div className="flex items-center gap-1.5">
