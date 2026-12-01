@@ -1,6 +1,8 @@
-import { motion } from 'framer-motion'
-import { ArrowLeft, ChevronsRight } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
+import { ArrowLeft, CheckCircle2 } from 'lucide-react'
 import { useGame } from '../store/GameContext'
+import { SlideToRedeemBar } from '../components/SlideToRedeemBar'
 import { VoucherTicket } from '../components/VoucherTicket'
 
 function formatRedeemDate(iso: string): string {
@@ -23,6 +25,13 @@ export function RedeemScreen() {
     redeemCoupon,
     setActiveScreen,
   } = useGame()
+
+  // Tracks whether the user just slammed the stamp during this visit (vs revisiting an already-redeemed coupon)
+  const [justRedeemed, setJustRedeemed] = useState(false)
+
+  useEffect(() => {
+    setJustRedeemed(false)
+  }, [selectedCouponId])
 
   const coupon = selectedCouponId ? getCouponById(selectedCouponId) : undefined
   const record = selectedCouponId
@@ -54,6 +63,11 @@ export function RedeemScreen() {
   const couponOrderNumber =
     content.coupons.findIndex((c) => c.id === coupon.id) + 1
 
+  const handleRedeem = () => {
+    setJustRedeemed(true)
+    redeemCoupon(coupon.id)
+  }
+
   return (
     <div className="flex-1 flex flex-col justify-between gap-5 py-2">
       <div className="flex items-center justify-between">
@@ -83,38 +97,50 @@ export function RedeemScreen() {
           coupon={coupon}
           validityText={validityText}
           isRedeemed={isRedeemed}
+          justRedeemed={justRedeemed}
           redeemedDateLabel={redeemedDateLabel}
         />
       </motion.div>
 
-      {/* Redemption action (upgraded to spring touch-drag slider + rubber-stamp slam FX in Phase 4) */}
-      <div className="safe-bottom space-y-1.5">
-        {isRedeemed && redeemedDateLabel ? (
-          <div className="w-full py-3.5 px-5 rounded-full bg-evergreen-soft border border-evergreen/35 text-center text-sm font-semibold text-evergreen-deep">
-            Redeemed {redeemedDateLabel}
-          </div>
-        ) : (
-          <>
-            <button
-              type="button"
-              id="btn-redeem-coupon"
-              onClick={() => redeemCoupon(coupon.id)}
-              className="stationery-pill w-full py-3 px-3.5 rounded-full bg-cranberry text-paper text-sm font-bold tracking-wide inline-flex items-center justify-between hover:bg-cranberry-deep"
+      {/* Touch-tuned Slide-to-Redeem bar -> Sage confirmation state */}
+      <div className="safe-bottom min-h-[82px] flex flex-col justify-end">
+        <AnimatePresence mode="wait">
+          {isRedeemed && redeemedDateLabel ? (
+            <motion.div
+              key="redeemed-confirmation"
+              initial={{ opacity: 0, y: 10, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.28, delay: justRedeemed ? 0.18 : 0 }}
+              className="space-y-2 text-center"
             >
-              <span className="w-8 h-8 rounded-full bg-paper/20 border-[1.5px] border-paper/45 inline-flex items-center justify-center">
-                <ChevronsRight className="w-4 h-4 text-paper" />
-              </span>
-              <span className="inline-flex items-center gap-1.5 tracking-[0.1em]">
-                <span>SLIDE TO REDEEM</span>
-                <ChevronsRight className="w-4 h-4 opacity-80" />
-              </span>
-              <span className="w-8" aria-hidden="true" />
-            </button>
-            <p className="text-center text-[11px] text-ink-muted">
-              Show this voucher when you&apos;re ready to use it together
-            </p>
-          </>
-        )}
+              <div
+                id="redeemed-confirmation-pill"
+                className="w-full py-3.5 px-5 rounded-full bg-evergreen-soft border border-evergreen/40 text-sm font-semibold text-evergreen-deep inline-flex items-center justify-center gap-2"
+              >
+                <CheckCircle2 className="w-4 h-4 shrink-0" />
+                <span>Redeemed {redeemedDateLabel}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveScreen('wallet')}
+                className="text-xs font-medium text-ink-muted hover:text-ink underline underline-offset-4"
+              >
+                Return to Holiday Wallet
+              </button>
+            </motion.div>
+          ) : (
+            <motion.div
+              key="redeem-slider"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96 }}
+              transition={{ duration: 0.2 }}
+            >
+              <SlideToRedeemBar onRedeem={handleRedeem} />
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     </div>
   )

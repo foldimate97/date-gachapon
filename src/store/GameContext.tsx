@@ -626,10 +626,17 @@ export function GameProvider({ children }: { children: ReactNode }) {
           }))
           setSelectedCouponId(first.id)
         } else {
+          if (!current.hasSeenOnboarding) {
+            updateProgress((prev) => ({ ...prev, hasSeenOnboarding: true }))
+          }
           setSelectedCouponId(firstUnlocked)
         }
         setActiveScreenState('redeem')
         return
+      }
+
+      if (screen !== 'onboarding' && !progressRef.current.hasSeenOnboarding) {
+        updateProgress((prev) => ({ ...prev, hasSeenOnboarding: true }))
       }
 
       setActiveScreenState(screen)

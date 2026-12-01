@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { motion } from 'framer-motion'
 import { Heart } from 'lucide-react'
 import type { CouponItem } from '../types/game'
 import { HollySprig, SnowflakeDot } from './HolidayAccents'
@@ -7,6 +8,7 @@ interface VoucherTicketProps {
   coupon: CouponItem
   validityText: string
   isRedeemed: boolean
+  justRedeemed?: boolean
   redeemedDateLabel?: string | null
 }
 
@@ -42,10 +44,19 @@ function generateBarcodeBars(code: string): Array<{ x: number; w: number }> {
   return bars
 }
 
+const STAMP_SPARKLES = [
+  { id: 's1', x: -58, y: -34, color: '#C9A45C', char: '✦' },
+  { id: 's2', x: 52, y: -38, color: '#B44B48', char: '✦' },
+  { id: 's3', x: 64, y: 12, color: '#C9A45C', char: '•' },
+  { id: 's4', x: -46, y: 32, color: '#B44B48', char: '•' },
+  { id: 's5', x: 34, y: 36, color: '#C9A45C', char: '✦' },
+]
+
 export function VoucherTicket({
   coupon,
   validityText,
   isRedeemed,
+  justRedeemed = false,
   redeemedDateLabel,
 }: VoucherTicketProps) {
   const bars = useMemo(
@@ -54,7 +65,23 @@ export function VoucherTicket({
   )
 
   return (
-    <div className="relative w-full">
+    <motion.div
+      animate={
+        justRedeemed
+          ? {
+              y: [0, 6, -2.5, 1.5, 0],
+              rotate: [0, -1.2, 0.75, -0.35, 0],
+              scale: [1, 0.982, 1.008, 1],
+            }
+          : { y: 0, rotate: 0, scale: 1 }
+      }
+      transition={
+        justRedeemed
+          ? { duration: 0.36, delay: 0.14, ease: 'easeOut' }
+          : { duration: 0.2 }
+      }
+      className="relative w-full"
+    >
       {/* Candy-stripe outer stationery frame */}
       <div className="voucher-stripe-frame relative rounded-[24px] p-[11px] border-[1.8px] border-ink/80 shadow-[0_18px_36px_-18px_rgba(46,42,39,0.34)] overflow-hidden">
         {/* Top semicircular ticket notch cutout */}
@@ -136,27 +163,81 @@ export function VoucherTicket({
             <SnowflakeDot className="w-3.5 h-3.5 opacity-80 shrink-0" />
           </div>
 
-          {/* Angled Chunky Rubber Stamp Overlay (animated slam FX lands in Phase 4) */}
+          {/* Chunky Angled Letterpress Rubber Stamp + Impact Slam FX */}
           {isRedeemed && (
-            <div
-              id="redeemed-stamp-badge"
-              className="pointer-events-none absolute right-2 bottom-9 -rotate-12 border-[3px] border-cranberry bg-paper/92 text-cranberry rounded-lg px-3.5 py-1.5 shadow-md"
-            >
-              <p className="font-display text-lg font-extrabold tracking-widest leading-none">
-                REDEEMED
-              </p>
-              <div className="flex items-center justify-center gap-1 mt-1">
-                <Heart className="w-3 h-3 fill-cranberry" />
-                {redeemedDateLabel && (
-                  <span className="text-[9px] font-bold uppercase tracking-widest">
-                    {redeemedDateLabel}
-                  </span>
-                )}
-              </div>
+            <div className="pointer-events-none absolute right-2.5 bottom-7 z-30">
+              {/* Celebratory gold/cranberry sparkle pop right on impact */}
+              {justRedeemed &&
+                STAMP_SPARKLES.map((sparkle) => (
+                  <motion.span
+                    key={sparkle.id}
+                    aria-hidden="true"
+                    initial={{ x: 0, y: 0, scale: 0.3, opacity: 0 }}
+                    animate={{
+                      x: sparkle.x,
+                      y: sparkle.y,
+                      scale: [0.3, 1.25, 0.85],
+                      opacity: [0, 1, 0],
+                    }}
+                    transition={{
+                      duration: 0.65,
+                      delay: 0.14,
+                      ease: 'easeOut',
+                    }}
+                    style={{ color: sparkle.color }}
+                    className="absolute left-1/2 top-1/2 text-sm font-bold"
+                  >
+                    {sparkle.char}
+                  </motion.span>
+                ))}
+
+              <motion.div
+                id="redeemed-stamp-badge"
+                initial={
+                  justRedeemed
+                    ? { scale: 2.35, opacity: 0, y: -28, rotate: -24 }
+                    : { scale: 1, opacity: 0.94, y: 0, rotate: -11 }
+                }
+                animate={{
+                  scale: justRedeemed ? [2.35, 0.93, 1] : 1,
+                  opacity: justRedeemed ? [0, 1, 0.94] : 0.94,
+                  y: 0,
+                  rotate: -11,
+                }}
+                transition={
+                  justRedeemed
+                    ? {
+                        duration: 0.34,
+                        times: [0, 0.62, 1],
+                        ease: [0.2, 0.95, 0.3, 1],
+                      }
+                    : { duration: 0.15 }
+                }
+                className="rubber-stamp-ink relative rounded-[10px] border-[3.2px] border-cranberry bg-paper/90 text-cranberry px-3.5 py-2 shadow-[0_6px_16px_-8px_rgba(180,75,72,0.5)]"
+              >
+                {/* Fine inner stamp double-line frame */}
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-[3px] rounded-[5px] border border-cranberry/55"
+                />
+
+                <p className="relative font-display text-[20px] font-extrabold tracking-[0.14em] leading-none">
+                  REDEEMED
+                </p>
+
+                <div className="relative flex items-center justify-center gap-1.5 mt-1">
+                  <Heart className="w-3.5 h-3.5 fill-cranberry" />
+                  {redeemedDateLabel && (
+                    <span className="text-[9.5px] font-extrabold uppercase tracking-[0.18em]">
+                      {redeemedDateLabel}
+                    </span>
+                  )}
+                </div>
+              </motion.div>
             </div>
           )}
         </div>
       </div>
-    </div>
+    </motion.div>
   )
 }
