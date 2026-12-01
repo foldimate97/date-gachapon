@@ -1,6 +1,19 @@
-import type { ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { motion } from 'framer-motion'
-import { HelpCircle, LogOut, Sparkles, Ticket, Wallet } from 'lucide-react'
+import {
+  HelpCircle,
+  LogOut,
+  Sparkles,
+  Ticket,
+  Volume2,
+  VolumeX,
+  Wallet,
+} from 'lucide-react'
+import {
+  getSoundMuted,
+  subscribeSoundMuted,
+  toggleSoundMuted,
+} from '../services/soundEffects'
 import { useGame } from '../store/GameContext'
 import type { ScreenId } from '../types/game'
 import { GoldCoinIcon } from './HolidayAccents'
@@ -23,6 +36,12 @@ export function AppShell({ children }: AppShellProps) {
     openOnboardingGuide,
     signOut,
   } = useGame()
+
+  const [isMuted, setIsMuted] = useState<boolean>(() => getSoundMuted())
+
+  useEffect(() => {
+    return subscribeSoundMuted(setIsMuted)
+  }, [])
 
   const showChrome = !CHROME_HIDDEN_SCREENS.has(activeScreen)
   const unlockedCount = progress.unlockedCoupons.length
@@ -72,6 +91,21 @@ export function AppShell({ children }: AppShellProps) {
                 className="w-8 h-8 rounded-full border border-ink/15 bg-paper-warm/80 flex items-center justify-center text-ink-muted hover:text-ink hover:bg-paper-warm transition-colors"
               >
                 <HelpCircle className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                id="btn-toggle-sound"
+                onClick={() => toggleSoundMuted()}
+                aria-label={isMuted ? 'Unmute sound effects' : 'Mute sound effects'}
+                aria-pressed={isMuted}
+                title={isMuted ? 'Sound off' : 'Sound on'}
+                className="w-8 h-8 rounded-full border border-ink/15 bg-paper-warm/80 flex items-center justify-center text-ink-muted hover:text-ink hover:bg-paper-warm transition-colors"
+              >
+                {isMuted ? (
+                  <VolumeX className="w-3.5 h-3.5 text-cranberry" />
+                ) : (
+                  <Volume2 className="w-3.5 h-3.5" />
+                )}
               </button>
               <button
                 type="button"

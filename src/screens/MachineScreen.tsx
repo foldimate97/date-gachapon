@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import { ArrowRight, Sparkles } from 'lucide-react'
+import { playCoinInsert, playCrankAndTumble } from '../services/soundEffects'
 import { useGame } from '../store/GameContext'
+import { FestiveBurst } from '../components/FestiveBurst'
 import {
   GoldCoinIcon,
   HollySprig,
@@ -51,6 +53,7 @@ export function MachineScreen() {
 
   const handleInsertCoins = () => {
     if (!canAffordPull || stage !== 'ready') return
+    playCoinInsert()
     setStage('inserting')
     schedule(() => {
       setStage('coins-inserted')
@@ -64,6 +67,7 @@ export function MachineScreen() {
       setStage('ready')
       return
     }
+    playCrankAndTumble()
     setDroppedCoupon(pulled)
     setStage('shuffling')
 
@@ -116,7 +120,8 @@ export function MachineScreen() {
   // Emptied-globe celebration state once all coupons are collected
   if (allCouponsCollected && stage === 'ready') {
     return (
-      <div className="flex-1 flex flex-col items-center justify-center text-center py-4 gap-4">
+      <div className="flex-1 flex flex-col items-center justify-center text-center py-4 gap-4 relative">
+        <FestiveBurst variant="finale" />
         <div className="w-44 opacity-85 pointer-events-none">
           <GachaponMachineSvg
             remainingCoupons={[]}

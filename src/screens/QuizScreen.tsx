@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowRight, Check } from 'lucide-react'
+import { playCoinChime, playWrongQuip } from '../services/soundEffects'
 import { useGame, type QuizAnswerResult } from '../store/GameContext'
 import { GoldCoinIcon, HollySprig } from '../components/HolidayAccents'
 import { QuizSceneIllustration } from '../components/illustrations/QuizIllustrations'
@@ -43,7 +44,10 @@ export function QuizScreen() {
     const result = answerQuiz(currentQuiz.id, optionId)
     setFeedback(result)
     if (!result.correct) {
+      playWrongQuip()
       setShakeAttempt((n) => n + 1)
+    } else {
+      playCoinChime()
     }
   }
 

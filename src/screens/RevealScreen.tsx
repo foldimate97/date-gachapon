@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import { Download } from 'lucide-react'
+import { playCapsulePop, playWalletSave } from '../services/soundEffects'
 import { useGame } from '../store/GameContext'
+import { FestiveBurst } from '../components/FestiveBurst'
 import { SnowflakeDot } from '../components/HolidayAccents'
 import {
   CapsuleBottomBowl,
@@ -51,6 +53,7 @@ export function RevealScreen() {
     setIsCracking(true)
     crackTimerRef.current = window.setTimeout(() => {
       setIsCracking(false)
+      playCapsulePop()
       crackPendingCapsule()
     }, 260)
   }
@@ -118,6 +121,8 @@ export function RevealScreen() {
   // Stage 3B: Cracked top halves + tilted bow-topped scalloped ticket + bottom bowl
   return (
     <div className="flex-1 flex flex-col justify-between items-center text-center py-2 gap-3 relative">
+      <FestiveBurst variant="capsule" />
+
       {/* Splitting top halves & burst sparkles */}
       <CapsuleSplitTop style={pendingCoupon.capsuleStyle} />
 
@@ -177,7 +182,10 @@ export function RevealScreen() {
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.22, duration: 0.28 }}
-        onClick={savePendingCapsuleToWallet}
+        onClick={() => {
+          playWalletSave()
+          savePendingCapsuleToWallet()
+        }}
         className="stationery-pill w-full py-3.5 px-6 rounded-full bg-evergreen text-paper text-sm font-semibold inline-flex items-center justify-center gap-2 hover:bg-evergreen-deep"
       >
         <span>Save to Wallet</span>

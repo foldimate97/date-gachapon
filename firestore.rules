@@ -1,0 +1,21 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Each signed-in user can only read and write their own gachapon progress document.
+    match /users/{userId} {
+      allow read, write: if request.auth != null
+        && request.auth.uid == userId;
+
+      // OPTIONAL PRIVATE ALLOWLIST:
+      // To restrict database access strictly to her Google email (+ yours),
+      // replace the line above with:
+      // allow read, write: if request.auth != null
+      //   && request.auth.uid == userId
+      //   && request.auth.token.email in [
+      //     "her-email@gmail.com",
+      //     "your-email@gmail.com"
+      //   ];
+    }
+  }
+}

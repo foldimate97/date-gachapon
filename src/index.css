@@ -40,10 +40,15 @@
   }
 
   body {
-    overscroll-behavior-y: none;
+    overscroll-behavior: none;
     background-image:
       radial-gradient(circle at 20% 10%, rgba(255, 255, 255, 0.45), transparent 48%),
       radial-gradient(circle at 82% 88%, rgba(201, 164, 92, 0.14), transparent 52%);
+  }
+
+  button,
+  [role="button"] {
+    touch-action: manipulation;
   }
 
   h1,

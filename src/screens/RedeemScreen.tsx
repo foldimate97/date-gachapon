@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowLeft, CheckCircle2 } from 'lucide-react'
+import { playStampThud } from '../services/soundEffects'
 import { useGame } from '../store/GameContext'
+import { FestiveBurst } from '../components/FestiveBurst'
 import { SlideToRedeemBar } from '../components/SlideToRedeemBar'
 import { VoucherTicket } from '../components/VoucherTicket'
 
@@ -65,11 +67,14 @@ export function RedeemScreen() {
 
   const handleRedeem = () => {
     setJustRedeemed(true)
+    playStampThud()
     redeemCoupon(coupon.id)
   }
 
   return (
-    <div className="flex-1 flex flex-col justify-between gap-5 py-2">
+    <div className="flex-1 flex flex-col justify-between gap-5 py-2 relative">
+      {justRedeemed && <FestiveBurst variant="stamp" />}
+
       <div className="flex items-center justify-between">
         <button
           type="button"
