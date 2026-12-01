@@ -1,0 +1,138 @@
+export type QuizOptionTone = 'gold' | 'sage' | 'blush'
+
+export type WalletTheme =
+  | 'gold-stripe'
+  | 'evergreen'
+  | 'cranberry'
+  | 'blush-ribbon'
+
+export type CapsuleStyle =
+  | 'cranberry-stripe'
+  | 'evergreen-dots'
+  | 'gold-ribbon'
+  | 'blush-stripe'
+  | 'frost-star'
+
+export type OnboardingIllustration = 'gift-tag' | 'gachapon-mini' | 'wallet-mini'
+
+export type QuizIllustration = 'winter-couple' | 'coffee-mugs' | 'snowy-walk' | 'cozy-home'
+
+export interface GameMeta {
+  appTitle: string
+  subtitle: string
+  recipientName: string
+  signInGreeting: string
+  allCollectedTitle: string
+  allCollectedBody: string
+}
+
+export interface GameSettings {
+  coinsPerCorrectAnswer: number
+  coinsPerPull: number
+  shuffleCoupons: boolean
+  defaultValidity: string
+}
+
+export interface OnboardingSlide {
+  id: string
+  eyebrow: string
+  title: string
+  body: string
+  illustration: OnboardingIllustration
+}
+
+export interface OnboardingConfig {
+  envelopeTo: string
+  envelopePrompt: string
+  ctaLabel: string
+  slides: OnboardingSlide[]
+}
+
+export interface QuizOption {
+  id: string
+  label: string
+  emoji?: string
+  tone: QuizOptionTone
+}
+
+export interface QuizItem {
+  id: string
+  question: string
+  subtitle?: string
+  /** Optional relative path inside public/, e.g. "photos/first-date.jpg" */
+  image: string | null
+  illustration: QuizIllustration
+  options: QuizOption[]
+  correctOptionId: string
+  wrongQuips?: Partial<Record<string, string>>
+  defaultWrongQuip: string
+  correctNote: string
+}
+
+export interface CouponItem {
+  id: string
+  eyebrow: string
+  title: string
+  emoji: string
+  description: string
+  validity?: string
+  barcodeCode: string
+  walletTheme: WalletTheme
+  capsuleStyle: CapsuleStyle
+}
+
+export interface GameContent {
+  meta: GameMeta
+  settings: GameSettings
+  onboarding: OnboardingConfig
+  quizzes: QuizItem[]
+  coupons: CouponItem[]
+}
+
+export interface UnlockedCouponRecord {
+  couponId: string
+  unlockedAt: string
+  redeemedAt: string | null
+}
+
+export interface UserProgress {
+  uid: string
+  email: string | null
+  displayName: string | null
+  hasSeenOnboarding: boolean
+  coins: number
+  answeredQuizIds: string[]
+  /** Coupon ID dropped by the machine but not yet cracked/saved to wallet */
+  pendingCapsuleCouponId: string | null
+  /** Whether the pending capsule has already been cracked open */
+  pendingCapsuleCracked: boolean
+  /** Ordered list of unlocked coupons saved into the wallet */
+  unlockedCoupons: UnlockedCouponRecord[]
+  updatedAt: string
+}
+
+export interface AuthUser {
+  uid: string
+  email: string | null
+  displayName: string | null
+  photoURL?: string | null
+  isDevUser?: boolean
+}
+
+export type AuthStatus = 'loading' | 'signed-out' | 'unauthorized' | 'signed-in'
+
+export type ScreenId =
+  | 'signin'
+  | 'onboarding'
+  | 'quiz'
+  | 'machine'
+  | 'reveal'
+  | 'wallet'
+  | 'redeem'
+
+export interface ProgressRepository {
+  readonly mode: 'firestore' | 'local'
+  load(user: AuthUser): Promise<UserProgress>
+  save(progress: UserProgress): Promise<void>
+  reset(user: AuthUser): Promise<UserProgress>
+}

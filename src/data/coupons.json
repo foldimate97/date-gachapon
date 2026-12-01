@@ -1,0 +1,217 @@
+{
+  "meta": {
+    "appTitle": "Holiday Date Gachapon",
+    "subtitle": "Holiday Edition",
+    "recipientName": "My Favorite Person",
+    "signInGreeting": "A little Christmas surprise made just for you.",
+    "allCollectedTitle": "All Capsules Collected!",
+    "allCollectedBody": "Every holiday surprise is tucked safely in your wallet, ready whenever you are."
+  },
+  "settings": {
+    "coinsPerCorrectAnswer": 1,
+    "coinsPerPull": 2,
+    "shuffleCoupons": false,
+    "defaultValidity": "VALID CHRISTMAS DAY & BEYOND"
+  },
+  "onboarding": {
+    "envelopeTo": "For You",
+    "envelopePrompt": "Tap the wax seal to open",
+    "ctaLabel": "Let's Play",
+    "slides": [
+      {
+        "id": "welcome",
+        "eyebrow": "MERRY CHRISTMAS",
+        "title": "Welcome to Your Date Gachapon",
+        "body": "A tiny holiday capsule machine filled with real-life dates, cozy treats, and surprises made just for us.",
+        "illustration": "gift-tag"
+      },
+      {
+        "id": "how-to-play",
+        "eyebrow": "HOW IT WORKS",
+        "title": "Answer, Crank & Crack Open",
+        "body": "Answer quick memories about us to earn coins, drop them into the machine, turn the crank, and tap to crack open your capsule.",
+        "illustration": "gachapon-mini"
+      },
+      {
+        "id": "the-wallet",
+        "eyebrow": "YOUR REWARDS",
+        "title": "Save & Stamp in Real Life",
+        "body": "Every prize saves right into your Holiday Wallet. Whenever you want to use a coupon together, slide to stamp it REDEEMED.",
+        "illustration": "wallet-mini"
+      }
+    ]
+  },
+  "quizzes": [
+    {
+      "id": "q-first-date",
+      "question": "Where was our first date?",
+      "subtitle": "Holiday Memory Quiz",
+      "image": null,
+      "illustration": "winter-couple",
+      "options": [
+        { "id": "a", "label": "Cozy Cafe", "emoji": "☕", "tone": "gold" },
+        { "id": "b", "label": "Central Park (with a tiny Christmas tree)", "emoji": "🎄", "tone": "sage" },
+        { "id": "c", "label": "Neon Arcade", "emoji": "🕹️", "tone": "blush" }
+      ],
+      "correctOptionId": "b",
+      "wrongQuips": {
+        "a": "Warm guess! We definitely grabbed coffee right after, though.",
+        "c": "Adding that to our date-night backlog—try another one!"
+      },
+      "defaultWrongQuip": "Not quite! Try another memory.",
+      "correctNote": "Still my favorite winter walk."
+    },
+    {
+      "id": "q-coffee-order",
+      "question": "What is my go-to cozy winter drink when we're out?",
+      "subtitle": "Cozy Trivia",
+      "image": null,
+      "illustration": "coffee-mugs",
+      "options": [
+        { "id": "a", "label": "Iced Oat Latte (even in December)", "emoji": "🧊", "tone": "gold" },
+        { "id": "b", "label": "Peppermint Hot Chocolate", "emoji": "🍫", "tone": "sage" },
+        { "id": "c", "label": "Spiced Chai Latte", "emoji": "✨", "tone": "blush" }
+      ],
+      "correctOptionId": "a",
+      "wrongQuips": {
+        "b": "Delicious, yes—but you know I still order iced in freezing weather.",
+        "c": "Close! That's my #2 backup order."
+      },
+      "defaultWrongQuip": "Ooh, almost! Take another sip and guess again.",
+      "correctNote": "Zero regrets, even with mittens on."
+    },
+    {
+      "id": "q-movie-night",
+      "question": "Which holiday movie can we quote line for line?",
+      "subtitle": "Movie Memory",
+      "image": null,
+      "illustration": "cozy-home",
+      "options": [
+        { "id": "a", "label": "Elf", "emoji": "🧝", "tone": "gold" },
+        { "id": "b", "label": "The Holiday", "emoji": "🏡", "tone": "sage" },
+        { "id": "c", "label": "Home Alone", "emoji": "🏠", "tone": "blush" }
+      ],
+      "correctOptionId": "b",
+      "wrongQuips": {
+        "a": "Iconic syrup pasta, wrong living room!",
+        "c": "Keep the change—but try another cozy pick."
+      },
+      "defaultWrongQuip": "Not that one—try another classic!",
+      "correctNote": "Best cottage vibes ever."
+    },
+    {
+      "id": "q-rainy-day",
+      "question": "What's our favorite spontaneous Sunday plan?",
+      "subtitle": "Weekend Ritual",
+      "image": null,
+      "illustration": "snowy-walk",
+      "options": [
+        { "id": "a", "label": "Bakery run & slow neighborhood stroll", "emoji": "🥐", "tone": "gold" },
+        { "id": "b", "label": "5 AM mountain hike", "emoji": "🥾", "tone": "sage" },
+        { "id": "c", "label": "Reorganizing closets", "emoji": "📦", "tone": "blush" }
+      ],
+      "correctOptionId": "a",
+      "wrongQuips": {
+        "b": "Bold of you to think either of us is up at 5 AM on Sunday.",
+        "c": "Only if pastries are promised first!"
+      },
+      "defaultWrongQuip": "Hehe, definitely not that—guess again!",
+      "correctNote": "Warm croissants win every single time."
+    },
+    {
+      "id": "q-dessert",
+      "question": "Which late-night treat never survives 10 minutes around us?",
+      "subtitle": "Sweet Tooth Check",
+      "image": null,
+      "illustration": "cozy-home",
+      "options": [
+        { "id": "a", "label": "Warm chocolate chip cookies", "emoji": "🍪", "tone": "gold" },
+        { "id": "b", "label": "Plain rice cakes", "emoji": "🌾", "tone": "sage" },
+        { "id": "c", "label": "Tiramisu for two", "emoji": "🍰", "tone": "blush" }
+      ],
+      "correctOptionId": "c",
+      "wrongQuips": {
+        "a": "Very close runner-up—almost unfair to choose!",
+        "b": "We would never betray dessert night like that."
+      },
+      "defaultWrongQuip": "Close, try the other sweet treat!",
+      "correctNote": "Two spoons, one dish, gone in seconds."
+    },
+    {
+      "id": "q-secret-wish",
+      "question": "What's the best part of every Christmas together?",
+      "subtitle": "Bonus Memory",
+      "image": null,
+      "illustration": "winter-couple",
+      "options": [
+        { "id": "a", "label": "Wrapping paper chaos", "emoji": "🎀", "tone": "gold" },
+        { "id": "b", "label": "Slow mornings & unwrapping surprises together", "emoji": "🕯️", "tone": "sage" },
+        { "id": "c", "label": "Untangling fairy lights", "emoji": "💡", "tone": "blush" }
+      ],
+      "correctOptionId": "b",
+      "wrongQuips": {
+        "a": "Tape stuck to our elbows is funny, though not the #1 part.",
+        "c": "Nobody enjoys the great light-untangling Olympics!"
+      },
+      "defaultWrongQuip": "Try the coziest answer!",
+      "correctNote": "Here's to another cozy coin for the machine."
+    }
+  ],
+  "coupons": [
+    {
+      "id": "c-sephora",
+      "eyebrow": "CHRISTMAS TREAT!",
+      "title": "50% Off Sephora",
+      "emoji": "🎁",
+      "description": "Pick out whatever has been sitting on your wishlist—half is officially on me.",
+      "validity": "VALID CHRISTMAS DAY & BEYOND",
+      "barcodeCode": "HOLIDAY-SEPHORA-50",
+      "walletTheme": "gold-stripe",
+      "capsuleStyle": "cranberry-stripe"
+    },
+    {
+      "id": "c-winter-treat",
+      "eyebrow": "COZY BREAK",
+      "title": "Warm Winter Treat",
+      "emoji": "☕",
+      "description": "Your choice of specialty café drinks and pastries, delivered or enjoyed on a cozy afternoon stroll.",
+      "validity": "REDEEMABLE ANY COLD MORNING",
+      "barcodeCode": "COZY-CAFE-TREAT-02",
+      "walletTheme": "evergreen",
+      "capsuleStyle": "evergreen-dots"
+    },
+    {
+      "id": "c-boutique-pick",
+      "eyebrow": "BOUTIQUE SHOPPING",
+      "title": "Holiday Boutique Pick",
+      "emoji": "🛍️",
+      "description": "An unhurried afternoon browsing your favorite local boutique—one special piece is on me.",
+      "validity": "VALID ALL WINTER SEASON",
+      "barcodeCode": "BOUTIQUE-PICK-03",
+      "walletTheme": "cranberry",
+      "capsuleStyle": "gold-ribbon"
+    },
+    {
+      "id": "c-wildcard",
+      "eyebrow": "VIP PASS",
+      "title": "Festive Wildcard Perk",
+      "emoji": "✨",
+      "description": "Instant veto power on dinner, movie night, or weekend plans—zero questions asked.",
+      "validity": "NO EXPIRATION DATE",
+      "barcodeCode": "WILDCARD-PERK-04",
+      "walletTheme": "blush-ribbon",
+      "capsuleStyle": "blush-stripe"
+    },
+    {
+      "id": "c-candlelit-dinner",
+      "eyebrow": "GRAND FINALE",
+      "title": "Candlelit Date Night",
+      "emoji": "🕯️",
+      "description": "Reservations, outfit night, and dessert at the restaurant of your dreams—fully planned from start to finish.",
+      "validity": "REDEEM ANY EVENING YOU CHOOSE",
+      "barcodeCode": "CANDLELIT-FINALE-05",
+      "walletTheme": "gold-stripe",
+      "capsuleStyle": "frost-star"
+    }
+  ]
+}
