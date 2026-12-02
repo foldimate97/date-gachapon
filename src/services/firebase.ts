@@ -15,13 +15,72 @@ import {
 import { getFirestore, type Firestore } from 'firebase/firestore'
 import type { AuthUser } from '../types/game'
 
+const CONFIG_KEYS = [
+  'apiKey',
+  'authDomain',
+  'projectId',
+  'storageBucket',
+  'messagingSenderId',
+  'appId',
+] as const
+
+type FirebaseConfigKey = (typeof CONFIG_KEYS)[number]
+
+function parseFirebaseConfigBlob(
+  raw: string,
+): Partial<Record<FirebaseConfigKey, string>> {
+  const result: Partial<Record<FirebaseConfigKey, string>> = {}
+  if (!raw.trim()) return result
+
+  try {
+    const parsed = JSON.parse(raw) as Record<string, unknown>
+    for (const key of CONFIG_KEYS) {
+      if (typeof parsed[key] === 'string' && parsed[key].trim()) {
+        result[key] = parsed[key].trim()
+      }
+    }
+    if (Object.keys(result).length > 0) return result
+  } catch {
+    // Handle pasted JS snippet (const firebaseConfig = { apiKey: "...", ... })
+  }
+
+  for (const key of CONFIG_KEYS) {
+    const match = raw.match(
+      new RegExp(`["']?${key}["']?\\s*:\\s*["']([^"']+)["']`),
+    )
+    if (match?.[1]?.trim()) {
+      result[key] = match[1].trim()
+    }
+  }
+
+  return result
+}
+
+const blobConfig = parseFirebaseConfigBlob(
+  import.meta.env.VITE_FIREBASE_CONFIG ?? '',
+)
+
 const firebaseConfig = {
-  apiKey: import.meta.env.VITE_FIREBASE_API_KEY?.trim() ?? '',
-  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN?.trim() ?? '',
-  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID?.trim() ?? '',
-  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET?.trim() ?? '',
-  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID?.trim() ?? '',
-  appId: import.meta.env.VITE_FIREBASE_APP_ID?.trim() ?? '',
+  apiKey:
+    import.meta.env.VITE_FIREBASE_API_KEY?.trim() || blobConfig.apiKey || '',
+  authDomain:
+    import.meta.env.VITE_FIREBASE_AUTH_DOMAIN?.trim() ||
+    blobConfig.authDomain ||
+    '',
+  projectId:
+    import.meta.env.VITE_FIREBASE_PROJECT_ID?.trim() ||
+    blobConfig.projectId ||
+    '',
+  storageBucket:
+    import.meta.env.VITE_FIREBASE_STORAGE_BUCKET?.trim() ||
+    blobConfig.storageBucket ||
+    '',
+  messagingSenderId:
+    import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID?.trim() ||
+    blobConfig.messagingSenderId ||
+    '',
+  appId:
+    import.meta.env.VITE_FIREBASE_APP_ID?.trim() || blobConfig.appId || '',
 }
 
 export const isFirebaseConfigured = Boolean(

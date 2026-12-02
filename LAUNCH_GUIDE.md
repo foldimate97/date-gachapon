@@ -59,17 +59,13 @@ Firebase's free **Spark** tier is more than enough and works natively with GitHu
 2. Scroll to **Your apps** → tap the **`</>` (Web)** icon → register an app nickname (no need to enable Firebase Hosting).
 3. Keep the 6 values inside `firebaseConfig` handy (`apiKey`, `authDomain`, `projectId`, `storageBucket`, `messagingSenderId`, `appId`).
 
-### Step 5 — Add Secrets to GitHub & Redeploy
+### Step 5 — Add 1 Secret to GitHub & Redeploy
 1. In your GitHub repository, open **Settings → Secrets and variables → Actions → New repository secret**.
-2. Add these 6 secrets matching your Firebase Web config:
-   - `VITE_FIREBASE_API_KEY`
-   - `VITE_FIREBASE_AUTH_DOMAIN`
-   - `VITE_FIREBASE_PROJECT_ID`
-   - `VITE_FIREBASE_STORAGE_BUCKET`
-   - `VITE_FIREBASE_MESSAGING_SENDER_ID`
-   - `VITE_FIREBASE_APP_ID`
+2. Create **one** secret named:
+   - **`VITE_FIREBASE_CONFIG`**
+   and paste the **entire** code block you copied from Firebase right into the value box! *(Individual `VITE_FIREBASE_*` secrets are also supported if you ever prefer them.)*
 3. *(Optional Privacy Gate)* Add one more secret:
-   - `VITE_ALLOWED_EMAILS` = `her-email@gmail.com,your-email@gmail.com`
+   - **`VITE_ALLOWED_EMAILS`** = `her-email@gmail.com,your-email@gmail.com`
 4. Open the **Actions** tab → select **Deploy Holiday Date Gachapon to GitHub Pages** → tap **Run workflow** (or push any edit to `coupons.json`). Once complete, your live app switches automatically from Local Preview to **Continue with Google**!
 
 ---
