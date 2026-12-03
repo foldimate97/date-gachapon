@@ -161,6 +161,63 @@
         "b": "All answers were right, so you still get your coin... though I'm kinda offended you didn't choose the last one 😒",
         "c": "Best answer—knew it! (Even though all answers were right 💛)"
       }
+    },
+    {
+      "id": "q-cinema-movie",
+      "question": "What movie did we watch together in cinema?",
+      "subtitle": "Movie Date",
+      "image": null,
+      "illustration": "cozy-home",
+      "options": [
+        { "id": "a", "label": "Ehhh the popcorn was good", "emoji": "🍿", "tone": "gold" },
+        { "id": "b", "label": "Some dude wondering for years", "emoji": "🎬", "tone": "sage" },
+        { "id": "c", "label": "Something about Mormons?", "emoji": "🤔", "tone": "blush" }
+      ],
+      "correctOptionId": "b",
+      "wrongQuips": {
+        "a": "True, the popcorn did slap—still need the movie though!",
+        "c": "Haha definitely not that one—try again!"
+      },
+      "defaultWrongQuip": "Not quite—try another cinema guess!",
+      "correctNote": "Haha nailed it—still a fun theater night."
+    },
+    {
+      "id": "q-football-match",
+      "question": "What football match did we watch in full in a bar?",
+      "subtitle": "Match Day Memory",
+      "image": null,
+      "illustration": "coffee-mugs",
+      "options": [
+        { "id": "a", "label": "Tea drinkers against the Vikings", "emoji": "⚽", "tone": "gold" },
+        { "id": "b", "label": "Some snail eaters against Tea drinkers", "emoji": "🐌", "tone": "sage" },
+        { "id": "c", "label": "You mean soccer?", "emoji": "🤨", "tone": "blush" }
+      ],
+      "correctOptionId": "a",
+      "wrongQuips": {
+        "b": "Close on the tea drinkers, wrong opponent!",
+        "c": "Don't start that debate right now—try again! 😤"
+      },
+      "defaultWrongQuip": "Wrong match—give it another shot!",
+      "correctNote": "Tea drinkers vs. Vikings—watched every single minute!"
+    },
+    {
+      "id": "q-baseball-game",
+      "question": "Would you go to watch another baseball game?",
+      "subtitle": "Ballpark Check",
+      "image": null,
+      "illustration": "winter-couple",
+      "options": [
+        { "id": "a", "label": "Booooooring", "emoji": "😴", "tone": "gold" },
+        { "id": "b", "label": "Maybe for food?", "emoji": "🌭", "tone": "sage" },
+        { "id": "c", "label": "If Shohei Ohtani is there, we are going!!!", "emoji": "⚾", "tone": "blush" }
+      ],
+      "correctOptionId": "c",
+      "wrongQuips": {
+        "a": "Excuse me?! Try the much more exciting option!",
+        "b": "Ballpark food is elite, sure—but there's an even better reason!"
+      },
+      "defaultWrongQuip": "Nope, try again!",
+      "correctNote": "Tickets booked the second Ohtani's in town!"
     }
   ],
   "coupons": [
