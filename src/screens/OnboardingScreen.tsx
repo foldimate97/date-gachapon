@@ -163,7 +163,7 @@ export function OnboardingScreen() {
         <div className="relative" style={{ perspective: '900px' }}>
           <HapticButton
             id="btn-open-envelope"
-            haptic="capsuleCrack"
+            haptic="tap"
             disabled={isOpening}
             onClick={handleOpenEnvelope}
             whileHover={!isOpening ? { scale: 1.025 } : undefined}

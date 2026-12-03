@@ -81,6 +81,11 @@ export function PatternedCapsuleClosed({
         <clipPath id={`cap-clip-${style}`}>
           <circle cx="90" cy="88" r="58" />
         </clipPath>
+        <radialGradient id={`cap-seam-glow-${style}`} cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#FFF7DC" stopOpacity="0.95" />
+          <stop offset="50%" stopColor="#EBD8AE" stopOpacity="0.58" />
+          <stop offset="100%" stopColor="#C9A45C" stopOpacity="0" />
+        </radialGradient>
       </defs>
 
       <g clipPath={`url(#cap-clip-${style})`}>
@@ -123,23 +128,74 @@ export function PatternedCapsuleClosed({
           fill="#FFFFFF"
           opacity="0.45"
         />
+
+        {/* Warm golden light swelling inside the capsule seam during dramatic opening */}
+        {cracking && (
+          <motion.ellipse
+            cx="90"
+            cy="88"
+            rx="62"
+            ry="24"
+            fill={`url(#cap-seam-glow-${style})`}
+            initial={{ opacity: 0, scaleY: 0.25 }}
+            animate={{ opacity: [0, 0.35, 0.72, 0.98], scaleY: [0.25, 0.7, 1.15, 1.45] }}
+            transition={{ duration: 1.85, ease: 'easeInOut' }}
+            style={{ transformOrigin: '90px 88px' }}
+          />
+        )}
       </g>
 
       {/* Outer ink rim */}
       <circle cx="90" cy="88" r="58" stroke="#2E2A27" strokeWidth="2.8" />
 
-      {/* Center crack flash line when tapped */}
+      {/* Progressive golden crack seam + leaking light rays & sparkles when tapped */}
       {cracking && (
-        <motion.path
-          d="M36 88L58 82L74 93L92 81L112 94L128 84L144 88"
-          stroke="#FAF6EF"
-          strokeWidth="4"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          initial={{ pathLength: 0, opacity: 0.4 }}
-          animate={{ pathLength: 1, opacity: 1 }}
-          transition={{ duration: 0.22 }}
-        />
+        <g>
+          {/* Soft warm outer glow beneath the jagged crack */}
+          <motion.path
+            d="M34 88L56 81L74 93L92 80L112 94L129 83L146 88"
+            stroke="#EBD8AE"
+            strokeWidth="8.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            initial={{ pathLength: 0, opacity: 0 }}
+            animate={{ pathLength: 1, opacity: [0, 0.55, 0.9] }}
+            transition={{ duration: 1.5, delay: 0.14, ease: 'easeInOut' }}
+          />
+          {/* Crisp luminous cream-gold crack core */}
+          <motion.path
+            d="M34 88L56 81L74 93L92 80L112 94L129 83L146 88"
+            stroke="#FFFBF0"
+            strokeWidth="3.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            initial={{ pathLength: 0, opacity: 0.3 }}
+            animate={{ pathLength: 1, opacity: 1 }}
+            transition={{ duration: 1.5, delay: 0.14, ease: 'easeInOut' }}
+          />
+
+          {/* Subtle golden shimmer rays escaping the seam right before pop */}
+          {[
+            { d: 'M90 22V10', delay: 0.75 },
+            { d: 'M146 52L158 44', delay: 0.95 },
+            { d: 'M34 52L22 44', delay: 1.05 },
+            { d: 'M154 88H167', delay: 1.2 },
+            { d: 'M26 88H13', delay: 1.25 },
+            { d: 'M144 126L155 134', delay: 1.35 },
+            { d: 'M36 126L25 134', delay: 1.4 },
+          ].map((ray, idx) => (
+            <motion.path
+              key={idx}
+              d={ray.d}
+              stroke="#C9A45C"
+              strokeWidth="2.4"
+              strokeLinecap="round"
+              initial={{ pathLength: 0, opacity: 0 }}
+              animate={{ pathLength: [0, 1, 1], opacity: [0, 0.95, 0.75] }}
+              transition={{ duration: 0.5, delay: ray.delay, ease: 'easeOut' }}
+            />
+          ))}
+        </g>
       )}
     </svg>
   )
@@ -158,9 +214,9 @@ export function CapsuleSplitTop({
         viewBox="0 0 90 76"
         className="w-20 h-16 -mr-2"
         fill="none"
-        initial={{ x: 16, y: 26, rotate: 12, opacity: 0 }}
+        initial={{ x: 18, y: 28, rotate: 14, opacity: 0 }}
         animate={{ x: -12, y: -4, rotate: -24, opacity: 1 }}
-        transition={{ type: 'spring', stiffness: 210, damping: 16 }}
+        transition={{ type: 'spring', stiffness: 155, damping: 16 }}
         aria-hidden="true"
       >
         <path
@@ -180,9 +236,9 @@ export function CapsuleSplitTop({
 
       {/* Center burst sparkles */}
       <motion.div
-        initial={{ scale: 0.3, opacity: 0 }}
+        initial={{ scale: 0.25, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
-        transition={{ delay: 0.08, duration: 0.35 }}
+        transition={{ delay: 0.1, duration: 0.45, ease: 'easeOut' }}
         className="flex flex-col items-center gap-1 mx-1"
       >
         <SnowflakeDot className="w-4 h-4" />
@@ -194,9 +250,9 @@ export function CapsuleSplitTop({
         viewBox="0 0 90 76"
         className="w-20 h-16 -ml-2"
         fill="none"
-        initial={{ x: -16, y: 26, rotate: -12, opacity: 0 }}
+        initial={{ x: -18, y: 28, rotate: -14, opacity: 0 }}
         animate={{ x: 12, y: -2, rotate: 24, opacity: 1 }}
-        transition={{ type: 'spring', stiffness: 210, damping: 16 }}
+        transition={{ type: 'spring', stiffness: 155, damping: 16 }}
         aria-hidden="true"
       >
         <path
@@ -228,9 +284,9 @@ export function CapsuleBottomBowl({
       viewBox="0 0 130 72"
       className="w-28 h-16 mx-auto"
       fill="none"
-      initial={{ y: -14, scale: 0.9, opacity: 0 }}
+      initial={{ y: -16, scale: 0.88, opacity: 0 }}
       animate={{ y: 0, scale: 1, opacity: 1 }}
-      transition={{ type: 'spring', stiffness: 220, damping: 18, delay: 0.06 }}
+      transition={{ type: 'spring', stiffness: 170, damping: 17, delay: 0.08 }}
       aria-hidden="true"
     >
       <ellipse cx="65" cy="64" rx="34" ry="5" fill="#2E2A27" opacity="0.1" />

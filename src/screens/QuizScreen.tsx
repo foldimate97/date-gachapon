@@ -1,8 +1,6 @@
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowRight, Check } from 'lucide-react'
-import { HapticButton } from '../components/HapticButton'
-import { triggerVibration } from '../services/haptics'
 import { playRightAnswerChime } from '../services/soundEffects'
 import { useGame, type QuizAnswerResult } from '../store/GameContext'
 import { GoldCoinIcon, HollySprig } from '../components/HolidayAccents'
@@ -47,7 +45,6 @@ export function QuizScreen() {
     const result = answerQuiz(currentQuiz.id, optionId)
     setFeedback(result)
     if (!result.correct) {
-      triggerVibration('wrong')
       setShakeAttempt((n) => n + 1)
     } else {
       const reachedPullThreshold =
@@ -56,7 +53,6 @@ export function QuizScreen() {
         coinsBefore < content.settings.coinsPerPull &&
         coinsBefore + result.earnedCoins >= content.settings.coinsPerPull
       playRightAnswerChime(reachedPullThreshold)
-      triggerVibration('coin')
     }
   }
 
@@ -136,7 +132,7 @@ export function QuizScreen() {
         </div>
       </div>
 
-      {/* Answer pills with wrong-answer wiggle */}
+      {/* Answer pills with wrong-answer wiggle (zero haptics on quiz answers) */}
       <div className="space-y-2.5">
         {currentQuiz.options.map((option, idx) => {
           const isPicked = selectedOptionId === option.id
@@ -144,10 +140,10 @@ export function QuizScreen() {
           const isWrongPicked = isPicked && feedback && !feedback.correct
 
           return (
-            <HapticButton
+            <motion.button
               key={`${currentQuiz.id}-${option.id}-${isWrongPicked ? shakeAttempt : 0}`}
+              type="button"
               id={`quiz-option-${option.id}`}
-              haptic="soft"
               disabled={Boolean(feedback?.correct)}
               onClick={() => handleSelectOption(option.id)}
               whileTap={!feedback?.correct ? { scale: 0.985 } : undefined}
@@ -180,7 +176,7 @@ export function QuizScreen() {
                   option.emoji ?? ''
                 )}
               </span>
-            </HapticButton>
+            </motion.button>
           )
         })}
       </div>
@@ -223,9 +219,9 @@ export function QuizScreen() {
 
               <div className="flex items-center gap-2">
                 {canAffordPull && !allCouponsCollected ? (
-                  <HapticButton
+                  <button
+                    type="button"
                     id="btn-quiz-to-machine"
-                    haptic="tap"
                     onClick={() => {
                       advanceToNextQuiz()
                       setActiveScreen('machine')
@@ -236,17 +232,17 @@ export function QuizScreen() {
                       Machine Ready ({progress.coins}/{content.settings.coinsPerPull})
                     </span>
                     <ArrowRight className="w-3.5 h-3.5" />
-                  </HapticButton>
+                  </button>
                 ) : (
-                  <HapticButton
+                  <button
+                    type="button"
                     id="btn-next-quiz"
-                    haptic="tap"
                     onClick={advanceToNextQuiz}
                     className="stationery-pill flex-1 py-2.5 px-4 rounded-full bg-evergreen text-paper text-xs font-semibold inline-flex items-center justify-center gap-1.5 hover:bg-evergreen-deep"
                   >
                     <span>Next Memory</span>
                     <ArrowRight className="w-3.5 h-3.5" />
-                  </HapticButton>
+                  </button>
                 )}
               </div>
             </motion.div>

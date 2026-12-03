@@ -312,7 +312,30 @@ export function playMachineRoll(): void {
   })
 }
 
-/** 4. Prize Opens: dreamy, cozy Christmas music-box & harp arpeggio bloom */
+/** 4A. Prize Opening Buildup: hushed 1.9s rising harp/music-box anticipation shimmer */
+export function playPrizeOpeningSwell(): void {
+  const bus = ensureWarmBus()
+  if (!bus) return
+  const buildup = [
+    { freq: 261.63, offset: 0.05, duration: 1.1, volume: 0.065 }, // C4
+    { freq: 329.63, offset: 0.38, duration: 1.15, volume: 0.075 }, // E4
+    { freq: 392.0, offset: 0.72, duration: 1.2, volume: 0.085 },   // G4
+    { freq: 440.0, offset: 1.05, duration: 1.2, volume: 0.095 },   // A4
+    { freq: 523.25, offset: 1.38, duration: 1.25, volume: 0.105 }, // C5
+    { freq: 587.33, offset: 1.66, duration: 1.1, volume: 0.11 },   // D5
+  ]
+  buildup.forEach((n) => {
+    playWarmMusicBoxNote(bus, {
+      freq: n.freq,
+      startOffset: n.offset,
+      duration: n.duration,
+      volume: n.volume,
+      reverbSend: 0.9,
+    })
+  })
+}
+
+/** 4B. Prize Opens: dreamy, cozy Christmas music-box & harp arpeggio bloom */
 export function playPrizeOpenChord(): void {
   const bus = ensureWarmBus()
   if (!bus) return

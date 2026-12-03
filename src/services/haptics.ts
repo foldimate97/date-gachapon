@@ -9,12 +9,7 @@
 export type HapticPattern =
   | 'tap'
   | 'soft'
-  | 'wrong'
-  | 'coin'
-  | 'coinInsert'
-  | 'crank'
-  | 'capsuleCrack'
-  | 'capsulePop'
+  | 'prizeOpeningExtended'
   | 'walletSave'
   | 'sliderTick'
   | 'stampSlam'
@@ -22,12 +17,21 @@ export type HapticPattern =
 const VIBRATION_PATTERNS: Record<HapticPattern, number | number[]> = {
   tap: 12,
   soft: 8,
-  wrong: [20, 42, 20],
-  coin: [16, 26, 24],
-  coinInsert: [14, 38, 18],
-  crank: [16, 95, 16, 95, 16, 105, 26],
-  capsuleCrack: 18,
-  capsulePop: [18, 36, 48],
+  // ~2.6s dramatic crescendo synced to the 1.95s crack buildup + 0.65s prize reveal
+  prizeOpeningExtended: [
+    45, 115, // 0.00s initial touch
+    55, 115, // 0.16s gentle tremor
+    70, 105, // 0.33s building wobble
+    90, 95,  // 0.505s seam starts glowing
+    115, 85, // 0.69s crack draws across seam
+    135, 80, // 0.89s faster tremors
+    160, 75, // 1.105s golden sparkles leak out
+    190, 65, // 1.34s rapid anticipation
+    275, 80, // 1.595s peak rumble + breathless pause right before pop
+    180, 65, // 1.95s POP! halves burst apart + music-box chord
+    195, 70, // 2.195s ticket springs up
+    140,     // 2.46s–2.60s gentle settle hum as prize finishes opening
+  ],
   walletSave: [12, 24, 18],
   sliderTick: 8,
   stampSlam: [24, 30, 72],

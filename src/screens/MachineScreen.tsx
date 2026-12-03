@@ -1,8 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import { ArrowRight, Sparkles } from 'lucide-react'
-import { HapticButton } from '../components/HapticButton'
-import { triggerVibration } from '../services/haptics'
 import { playMachineRoll } from '../services/soundEffects'
 import { useGame } from '../store/GameContext'
 import { FestiveBurst } from '../components/FestiveBurst'
@@ -55,7 +53,6 @@ export function MachineScreen() {
 
   const handleInsertCoins = () => {
     if (!canAffordPull || stage !== 'ready') return
-    triggerVibration('coinInsert')
     setStage('inserting')
     schedule(() => {
       setStage('coins-inserted')
@@ -70,13 +67,11 @@ export function MachineScreen() {
       return
     }
     playMachineRoll()
-    triggerVibration('crank')
     setDroppedCoupon(pulled)
     setStage('shuffling')
 
     // Tumble capsules in globe -> drop won capsule visibly into chute -> open Screen 3
     schedule(() => {
-      triggerVibration('capsuleCrack')
       setStage('dropped')
     }, 1250)
 
@@ -197,7 +192,7 @@ export function MachineScreen() {
         />
       </div>
 
-      {/* Stage-driven action footer */}
+      {/* Stage-driven action footer (zero haptics on machine controls) */}
       <div className="space-y-1.5">
         {stage === 'inserting' && (
           <div className="py-3 px-4 rounded-full bg-gold-soft/75 border border-gold text-center text-sm font-semibold text-ink inline-flex items-center justify-center gap-2 w-full">
@@ -221,14 +216,14 @@ export function MachineScreen() {
 
         {stage === 'coins-inserted' && (
           <div className="space-y-1.5">
-            <HapticButton
+            <button
+              type="button"
               id="btn-crank-cta"
-              haptic="crank"
               onClick={handleTurnCrank}
-              className="stationery-pill w-full py-3 px-5 rounded-full bg-cranberry text-paper text-sm font-semibold hover:bg-cranberry-deep flex items-center justify-center"
+              className="stationery-pill w-full py-3 px-5 rounded-full bg-cranberry text-paper text-sm font-semibold hover:bg-cranberry-deep"
             >
               Turn the Crank!
-            </HapticButton>
+            </button>
             <p className="text-center text-[11px] text-ink-muted">
               Tap the crank handle or button to shuffle &amp; drop
             </p>
@@ -236,15 +231,15 @@ export function MachineScreen() {
         )}
 
         {stage === 'ready' && canAffordPull && (
-          <HapticButton
+          <button
+            type="button"
             id="btn-insert-coins"
-            haptic="coinInsert"
             onClick={handleInsertCoins}
             className="stationery-pill w-full py-3 px-5 rounded-full bg-evergreen text-paper text-sm font-semibold hover:bg-evergreen-deep inline-flex items-center justify-center gap-2"
           >
             <GoldCoinIcon className="w-4 h-4" />
             <span>Insert {coinsPerPull} Coins</span>
-          </HapticButton>
+          </button>
         )}
 
         {stage === 'ready' && !canAffordPull && (
