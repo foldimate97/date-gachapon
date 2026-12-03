@@ -55,6 +55,12 @@ export interface QuizOption {
   tone: QuizOptionTone
 }
 
+export interface QuizWrongAlert {
+  title: string
+  subtitle?: string
+  dismissLabel?: string
+}
+
 export interface QuizItem {
   id: string
   question: string
@@ -65,6 +71,8 @@ export interface QuizItem {
   options: QuizOption[]
   correctOptionId: string
   wrongQuips?: Partial<Record<string, string>>
+  /** Optional dramatic center-screen red alert modal for specific wrong option IDs */
+  wrongAlerts?: Partial<Record<string, QuizWrongAlert>>
   defaultWrongQuip: string
   correctNote: string
 }

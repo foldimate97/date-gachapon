@@ -43,6 +43,50 @@
   },
   "quizzes": [
     {
+      "id": "q-first-date-food",
+      "question": "What did we eat first on our first date?",
+      "subtitle": "First Date Memory",
+      "image": null,
+      "illustration": "coffee-mugs",
+      "options": [
+        { "id": "a", "label": "Pancakes and Fries", "emoji": "🍟", "tone": "gold" },
+        { "id": "b", "label": "Pancakes and Toast", "emoji": "🥞", "tone": "sage" },
+        { "id": "c", "label": "Fruits and Vegetables", "emoji": "🥗", "tone": "blush" }
+      ],
+      "correctOptionId": "b",
+      "wrongQuips": {
+        "a": "Half right on the pancakes—not quite on the fries!",
+        "c": "Very healthy guess, definitely not what we ordered!"
+      },
+      "defaultWrongQuip": "Not quite! Think back to our very first bite.",
+      "correctNote": "Yes! Pancakes and toast—the best way to start us off."
+    },
+    {
+      "id": "q-first-kiss-store",
+      "question": "In front of which store did YOU kiss me first?",
+      "subtitle": "First Kiss Memory",
+      "image": null,
+      "illustration": "snowy-walk",
+      "options": [
+        { "id": "a", "label": "In front of Carhartt WIP store", "emoji": "🧥", "tone": "gold" },
+        { "id": "b", "label": "In front of your mom", "emoji": "😳", "tone": "sage" },
+        { "id": "c", "label": "What do you mean? It was a peck", "emoji": "💋", "tone": "blush" }
+      ],
+      "correctOptionId": "a",
+      "wrongQuips": {
+        "b": "Bold guess—definitely not that brave!",
+        "c": "Who are you kidding? Nice try!"
+      },
+      "wrongAlerts": {
+        "c": {
+          "title": "Who are you kidding?",
+          "dismissLabel": "Okay, okay... let me try again"
+        }
+      },
+      "defaultWrongQuip": "Not that spot—try again!",
+      "correctNote": "Right outside Carhartt WIP—never forgetting that moment."
+    },
+    {
       "id": "q-first-date",
       "question": "Where was our first date?",
       "subtitle": "Holiday Memory Quiz",

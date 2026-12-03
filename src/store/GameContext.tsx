@@ -27,6 +27,7 @@ import type {
   CouponItem,
   GameContent,
   QuizItem,
+  QuizWrongAlert,
   ScreenId,
   UnlockedCouponRecord,
   UserProgress,
@@ -45,6 +46,7 @@ export interface QuizAnswerResult {
   correct: boolean
   message: string
   earnedCoins: number
+  alertModal?: QuizWrongAlert
 }
 
 interface GameContextValue {
@@ -345,7 +347,8 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
       if (optionId !== quiz.correctOptionId) {
         const quip = quiz.wrongQuips?.[optionId] ?? quiz.defaultWrongQuip
-        return { correct: false, message: quip, earnedCoins: 0 }
+        const alertModal = quiz.wrongAlerts?.[optionId]
+        return { correct: false, message: quip, earnedCoins: 0, alertModal }
       }
 
       const alreadyAnswered = progressRef.current.answeredQuizIds.includes(quizId)

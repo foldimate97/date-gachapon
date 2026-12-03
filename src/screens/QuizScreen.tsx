@@ -5,7 +5,7 @@ import { playRightAnswerChime } from '../services/soundEffects'
 import { useGame, type QuizAnswerResult } from '../store/GameContext'
 import { GoldCoinIcon, HollySprig } from '../components/HolidayAccents'
 import { QuizSceneIllustration } from '../components/illustrations/QuizIllustrations'
-import type { QuizOptionTone } from '../types/game'
+import type { QuizOptionTone, QuizWrongAlert } from '../types/game'
 
 const OPTION_TONE_CLASSES: Record<QuizOptionTone, string> = {
   gold: 'bg-gold-soft/80 hover:bg-gold-soft',
@@ -31,12 +31,25 @@ export function QuizScreen() {
   const [selectedOptionId, setSelectedOptionId] = useState<string | null>(null)
   const [feedback, setFeedback] = useState<QuizAnswerResult | null>(null)
   const [shakeAttempt, setShakeAttempt] = useState(0)
+  const [activeAlertModal, setActiveAlertModal] = useState<QuizWrongAlert | null>(null)
 
   useEffect(() => {
     setSelectedOptionId(null)
     setFeedback(null)
     setShakeAttempt(0)
+    setActiveAlertModal(null)
   }, [currentQuiz.id])
+
+  useEffect(() => {
+    if (!activeAlertModal) return
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setActiveAlertModal(null)
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [activeAlertModal])
 
   const handleSelectOption = (optionId: string) => {
     if (feedback?.correct) return
@@ -46,7 +59,11 @@ export function QuizScreen() {
     setFeedback(result)
     if (!result.correct) {
       setShakeAttempt((n) => n + 1)
+      if (result.alertModal) {
+        setActiveAlertModal(result.alertModal)
+      }
     } else {
+      setActiveAlertModal(null)
       const reachedPullThreshold =
         !allCouponsCollected &&
         result.earnedCoins > 0 &&
@@ -62,6 +79,60 @@ export function QuizScreen() {
 
   return (
     <div className="flex-1 flex flex-col justify-between gap-3.5 relative">
+      {/* Dramatic big red center-screen alert box for special wrong-option easter eggs */}
+      <AnimatePresence>
+        {activeAlertModal && (
+          <motion.div
+            id="quiz-wrong-alert-overlay"
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="quiz-wrong-alert-title"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18 }}
+            onClick={() => setActiveAlertModal(null)}
+            className="fixed inset-0 z-50 flex items-center justify-center p-5 bg-ink/60 backdrop-blur-[2px]"
+          >
+            <motion.div
+              id="quiz-wrong-alert-box"
+              initial={{ opacity: 0, scale: 0.72, rotate: -2 }}
+              animate={{
+                opacity: 1,
+                scale: [0.72, 1.05, 1],
+                rotate: [0, -2.5, 2.5, -1.2, 0],
+              }}
+              exit={{ opacity: 0, scale: 0.88 }}
+              transition={{ duration: 0.34, ease: 'easeOut' }}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-[340px] rounded-[26px] bg-[#C62828] border-[3px] border-[#FFF5F5] px-7 py-9 text-center shadow-[0_24px_50px_-10px_rgba(140,18,18,0.65)] space-y-5"
+            >
+              <p
+                id="quiz-wrong-alert-title"
+                className="font-display text-[34px] leading-[1.12] font-extrabold text-white tracking-tight drop-shadow-[0_2px_6px_rgba(0,0,0,0.22)]"
+              >
+                {activeAlertModal.title}
+              </p>
+
+              {activeAlertModal.subtitle && (
+                <p className="text-sm text-white/90 leading-relaxed">
+                  {activeAlertModal.subtitle}
+                </p>
+              )}
+
+              <button
+                type="button"
+                id="btn-dismiss-wrong-alert"
+                onClick={() => setActiveAlertModal(null)}
+                className="w-full py-3 px-5 rounded-full bg-white text-[#A61B1B] font-bold text-sm shadow-sm hover:bg-[#FFF3F3] active:scale-[0.98] transition"
+              >
+                {activeAlertModal.dismissLabel ?? 'Try Again'}
+              </button>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* Floating +1 Coin celebration burst on correct answer */}
       <AnimatePresence>
         {feedback?.correct && feedback.earnedCoins > 0 && (
