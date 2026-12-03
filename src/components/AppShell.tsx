@@ -45,7 +45,10 @@ export function AppShell({ children }: AppShellProps) {
   }, [])
 
   const showChrome = !CHROME_HIDDEN_SCREENS.has(activeScreen)
-  const unlockedCount = progress.unlockedCoupons.length
+  const validCouponIds = new Set(content.coupons.map((c) => c.id))
+  const unlockedCount = progress.unlockedCoupons.filter((u) =>
+    validCouponIds.has(u.couponId),
+  ).length
   const coinsPerPull = content.settings.coinsPerPull
 
   const navItems: Array<{
@@ -81,7 +84,7 @@ export function AppShell({ children }: AppShellProps) {
     <div className="min-h-[100dvh] w-full flex justify-center sm:items-center sm:py-6 sm:px-4">
       <div className="paper-surface relative w-full max-w-[390px] h-[100dvh] sm:h-[812px] sm:max-h-[calc(100dvh-3rem)] sm:rounded-[34px] sm:border sm:border-ink/15 sm:shadow-[0_24px_60px_-24px_rgba(46,42,39,0.35)] flex flex-col overflow-hidden">
         {showChrome && (
-          <header className="safe-top px-4 pb-2 flex items-center justify-between gap-2 border-b border-ink/10 bg-paper/90 backdrop-blur-sm z-20">
+          <header className="safe-top px-4 pb-2 flex items-center justify-between gap-2 border-b border-ink/10 bg-paper/90 backdrop-blur-sm z-20 shrink-0">
             <div className="flex items-center gap-1.5">
               <button
                 type="button"
@@ -147,19 +150,19 @@ export function AppShell({ children }: AppShellProps) {
         )}
 
         {syncError && showChrome && (
-          <div className="px-4 py-1.5 bg-gold-soft/70 border-b border-gold/40 text-[11px] text-center text-ink">
+          <div className="px-4 py-1.5 bg-gold-soft/70 border-b border-gold/40 text-[11px] text-center text-ink shrink-0">
             {syncError}
           </div>
         )}
 
-        <main className="flex-1 flex flex-col overflow-y-auto px-5 py-4">
+        <main className="flex-1 min-h-0 flex flex-col overflow-y-auto overscroll-y-contain px-5 py-4 [-webkit-overflow-scrolling:touch]">
           {children}
         </main>
 
         {showChrome && (
           <nav
             aria-label="Primary navigation"
-            className="safe-bottom px-4 pt-2 border-t border-ink/10 bg-paper/95 backdrop-blur-sm z-20"
+            className="safe-bottom px-4 pt-2 border-t border-ink/10 bg-paper/95 backdrop-blur-sm z-20 shrink-0"
           >
             <div className="grid grid-cols-3 gap-2">
               {navItems.map((item) => {

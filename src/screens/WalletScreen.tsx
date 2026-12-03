@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import { motion, type PanInfo } from 'framer-motion'
 import { ArrowRight, Layers, LayoutList } from 'lucide-react'
 import { HapticButton } from '../components/HapticButton'
 import { triggerVibration } from '../services/haptics'
@@ -35,24 +34,12 @@ export function WalletScreen() {
   const readyCount = unlocked.filter((u) => !u.redeemedAt).length
   const redeemedCount = unlocked.length - readyCount
 
-  const handleDeckDragEnd = (
-    _event: MouseEvent | TouchEvent | PointerEvent,
-    info: PanInfo,
-  ) => {
-    if (unlocked.length < 2) return
-    // Matches the sketch's "slide down to browse!" gesture
-    if (info.offset.y > 42 && isStackedMode) {
-      triggerVibration('soft')
-      setIsStackedMode(false)
-      setFocusedCouponId(null)
-    } else if (info.offset.y < -42 && !isStackedMode) {
-      triggerVibration('soft')
-      setIsStackedMode(true)
-    }
-  }
-
   return (
-    <div className="flex-1 flex flex-col gap-3.5">
+    <div
+      className={`flex flex-col gap-3.5 ${
+        unlocked.length === 0 ? 'flex-1' : 'pb-6 shrink-0'
+      }`}
+    >
       {/* Holly-flanked header */}
       <div className="space-y-1.5 pt-0.5">
         <div className="flex items-center justify-center gap-2">
@@ -137,15 +124,9 @@ export function WalletScreen() {
           </div>
         </div>
       ) : (
-        <div className="flex-1 flex flex-col justify-between gap-4">
-          {/* Apple Wallet overlapping deck with slide-down browse gesture */}
-          <motion.div
-            drag={unlocked.length >= 2 ? 'y' : false}
-            dragConstraints={{ top: 0, bottom: 0 }}
-            dragElastic={0.14}
-            onDragEnd={handleDeckDragEnd}
-            className="pt-1 pb-2"
-          >
+        <div className="flex flex-col gap-5">
+          {/* Scrollable Apple Wallet pass deck (supports native touch scroll in both stacked & fanned views) */}
+          <div id="wallet-pass-deck" className="pt-1 pb-2">
             {unlocked.map((record, index) => {
               const coupon = getCouponById(record.couponId)
               if (!coupon) return null
@@ -179,14 +160,14 @@ export function WalletScreen() {
                 />
               )
             })}
-          </motion.div>
+          </div>
 
-          <div className="text-center space-y-0.5 pb-1">
+          <div className="text-center space-y-0.5 pb-2">
             {unlocked.length >= 2 && (
               <p className="text-[11px] text-ink-muted">
                 {isStackedMode
-                  ? 'Tap a card to peek, or slide down to browse'
-                  : 'Tap any coupon to expand its voucher'}
+                  ? 'Tap a card to peek, or scroll to browse'
+                  : 'Scroll to browse · Tap any voucher to open'}
               </p>
             )}
             <p className="text-[11px] font-medium text-ink-muted/85">
