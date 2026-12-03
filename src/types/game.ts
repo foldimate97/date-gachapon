@@ -56,7 +56,10 @@ export interface QuizOption {
 }
 
 export interface QuizWrongAlert {
-  title: string
+  /** 'red-box' (default) renders a large centered red box; 'emoji-pop' renders a giant centered emoji */
+  variant?: 'red-box' | 'emoji-pop'
+  title?: string
+  emoji?: string
   subtitle?: string
   dismissLabel?: string
 }
@@ -70,11 +73,15 @@ export interface QuizItem {
   illustration: QuizIllustration
   options: QuizOption[]
   correctOptionId: string
+  /** When true, every option counts as correct and awards coins */
+  allOptionsCorrect?: boolean
   wrongQuips?: Partial<Record<string, string>>
-  /** Optional dramatic center-screen red alert modal for specific wrong option IDs */
+  /** Optional dramatic center-screen modal/emoji reaction for specific wrong option IDs */
   wrongAlerts?: Partial<Record<string, QuizWrongAlert>>
   defaultWrongQuip: string
   correctNote: string
+  /** Optional per-option celebratory/teasing message when correct (useful with allOptionsCorrect) */
+  correctNotes?: Partial<Record<string, string>>
 }
 
 export interface CouponItem {

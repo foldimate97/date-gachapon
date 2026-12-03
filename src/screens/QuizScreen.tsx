@@ -79,56 +79,93 @@ export function QuizScreen() {
 
   return (
     <div className="flex-1 flex flex-col justify-between gap-3.5 relative">
-      {/* Dramatic big red center-screen alert box for special wrong-option easter eggs */}
+      {/* Dramatic center-screen reaction overlay (big red box or giant centered emoji) */}
       <AnimatePresence>
         {activeAlertModal && (
           <motion.div
             id="quiz-wrong-alert-overlay"
             role="alertdialog"
             aria-modal="true"
-            aria-labelledby="quiz-wrong-alert-title"
+            aria-labelledby={
+              activeAlertModal.variant === 'emoji-pop'
+                ? 'quiz-wrong-alert-emoji'
+                : 'quiz-wrong-alert-title'
+            }
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.18 }}
             onClick={() => setActiveAlertModal(null)}
-            className="fixed inset-0 z-50 flex items-center justify-center p-5 bg-ink/60 backdrop-blur-[2px]"
+            className={`fixed inset-0 z-50 flex items-center justify-center p-5 backdrop-blur-[2px] ${
+              activeAlertModal.variant === 'emoji-pop' ? 'bg-ink/45' : 'bg-ink/60'
+            }`}
           >
-            <motion.div
-              id="quiz-wrong-alert-box"
-              initial={{ opacity: 0, scale: 0.72, rotate: -2 }}
-              animate={{
-                opacity: 1,
-                scale: [0.72, 1.05, 1],
-                rotate: [0, -2.5, 2.5, -1.2, 0],
-              }}
-              exit={{ opacity: 0, scale: 0.88 }}
-              transition={{ duration: 0.34, ease: 'easeOut' }}
-              onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-[340px] rounded-[26px] bg-[#C62828] border-[3px] border-[#FFF5F5] px-7 py-9 text-center shadow-[0_24px_50px_-10px_rgba(140,18,18,0.65)] space-y-5"
-            >
-              <p
-                id="quiz-wrong-alert-title"
-                className="font-display text-[34px] leading-[1.12] font-extrabold text-white tracking-tight drop-shadow-[0_2px_6px_rgba(0,0,0,0.22)]"
-              >
-                {activeAlertModal.title}
-              </p>
-
-              {activeAlertModal.subtitle && (
-                <p className="text-sm text-white/90 leading-relaxed">
-                  {activeAlertModal.subtitle}
-                </p>
-              )}
-
-              <button
+            {activeAlertModal.variant === 'emoji-pop' ? (
+              <motion.button
                 type="button"
-                id="btn-dismiss-wrong-alert"
+                id="quiz-wrong-alert-emoji-btn"
+                initial={{ opacity: 0, scale: 0.3, rotate: -12 }}
+                animate={{
+                  opacity: 1,
+                  scale: [0.3, 1.15, 0.96, 1],
+                  rotate: [-12, 7, -4, 0],
+                }}
+                exit={{ opacity: 0, scale: 0.7 }}
+                transition={{ duration: 0.42, ease: 'easeOut' }}
                 onClick={() => setActiveAlertModal(null)}
-                className="w-full py-3 px-5 rounded-full bg-white text-[#A61B1B] font-bold text-sm shadow-sm hover:bg-[#FFF3F3] active:scale-[0.98] transition"
+                className="flex flex-col items-center justify-center gap-5 focus:outline-none"
               >
-                {activeAlertModal.dismissLabel ?? 'Try Again'}
-              </button>
-            </motion.div>
+                <span
+                  id="quiz-wrong-alert-emoji"
+                  className="text-[132px] leading-none select-none drop-shadow-[0_18px_28px_rgba(0,0,0,0.3)]"
+                >
+                  {activeAlertModal.emoji}
+                </span>
+                <span className="px-4 py-1.5 rounded-full bg-paper/90 border border-ink/15 text-xs font-semibold text-ink shadow-sm">
+                  {activeAlertModal.dismissLabel ?? 'Tap anywhere to try again'}
+                </span>
+              </motion.button>
+            ) : (
+              <motion.div
+                id="quiz-wrong-alert-box"
+                initial={{ opacity: 0, scale: 0.72, rotate: -2 }}
+                animate={{
+                  opacity: 1,
+                  scale: [0.72, 1.05, 1],
+                  rotate: [0, -2.5, 2.5, -1.2, 0],
+                }}
+                exit={{ opacity: 0, scale: 0.88 }}
+                transition={{ duration: 0.34, ease: 'easeOut' }}
+                onClick={(e) => e.stopPropagation()}
+                className="w-full max-w-[340px] rounded-[26px] bg-[#C62828] border-[3px] border-[#FFF5F5] px-7 py-9 text-center shadow-[0_24px_50px_-10px_rgba(140,18,18,0.65)] space-y-5"
+              >
+                <p
+                  id="quiz-wrong-alert-title"
+                  className={`font-display font-extrabold text-white tracking-tight drop-shadow-[0_2px_6px_rgba(0,0,0,0.22)] ${
+                    (activeAlertModal.title?.length ?? 0) > 28
+                      ? 'text-[24px] leading-snug'
+                      : 'text-[34px] leading-[1.12]'
+                  }`}
+                >
+                  {activeAlertModal.title}
+                </p>
+
+                {activeAlertModal.subtitle && (
+                  <p className="text-sm text-white/90 leading-relaxed">
+                    {activeAlertModal.subtitle}
+                  </p>
+                )}
+
+                <button
+                  type="button"
+                  id="btn-dismiss-wrong-alert"
+                  onClick={() => setActiveAlertModal(null)}
+                  className="w-full py-3 px-5 rounded-full bg-white text-[#A61B1B] font-bold text-sm shadow-sm hover:bg-[#FFF3F3] active:scale-[0.98] transition"
+                >
+                  {activeAlertModal.dismissLabel ?? 'Try Again'}
+                </button>
+              </motion.div>
+            )}
           </motion.div>
         )}
       </AnimatePresence>

@@ -87,6 +87,82 @@
       "correctNote": "Right outside Carhartt WIP—never forgetting that moment."
     },
     {
+      "id": "q-after-kiss-food",
+      "question": "What did we eat after you kissed me?",
+      "subtitle": "After-Kiss Cravings",
+      "image": null,
+      "illustration": "cozy-home",
+      "options": [
+        { "id": "a", "label": "Nothing, I lost my appetite", "tone": "gold" },
+        { "id": "b", "label": "Hehe, I wanted you but wasn’t an option yet 😶", "tone": "sage" },
+        { "id": "c", "label": "BCD in K-Town of course", "emoji": "🍲", "tone": "blush" }
+      ],
+      "correctOptionId": "c",
+      "wrongQuips": {
+        "a": "🤨 Try again!",
+        "b": "😏 Smooth... but try again!"
+      },
+      "wrongAlerts": {
+        "a": {
+          "variant": "emoji-pop",
+          "emoji": "🤨"
+        },
+        "b": {
+          "variant": "emoji-pop",
+          "emoji": "😏"
+        }
+      },
+      "defaultWrongQuip": "Not quite! Try again.",
+      "correctNote": "BCD in K-Town hits different after a first kiss."
+    },
+    {
+      "id": "q-cold-spring",
+      "question": "How many times have we visited Cold Spring?",
+      "subtitle": "Upstate Memories",
+      "image": null,
+      "illustration": "winter-couple",
+      "options": [
+        { "id": "a", "label": "I’m always there in spirit, best second date", "tone": "gold" },
+        { "id": "b", "label": "Twice, or three times if you count passing through", "tone": "sage" },
+        { "id": "c", "label": "Who cares, all I remember is I hated the bugs", "emoji": "🦟", "tone": "blush" }
+      ],
+      "correctOptionId": "b",
+      "wrongQuips": {
+        "a": "I’m flattered but my spirit is not there, who are you with? 🤨",
+        "c": "Haha fair, those bugs were brutal—still need the real count though!"
+      },
+      "wrongAlerts": {
+        "a": {
+          "variant": "red-box",
+          "title": "I’m flattered but my spirit is not there, who are you with? 🤨",
+          "dismissLabel": "Haha okay, let me try again"
+        }
+      },
+      "defaultWrongQuip": "Not quite! Give it another guess.",
+      "correctNote": "Twice (or three if passing through counts)—good memory!"
+    },
+    {
+      "id": "q-canada-favorite",
+      "question": "What did you like most in Canada?",
+      "subtitle": "Canada Trip",
+      "image": null,
+      "illustration": "snowy-walk",
+      "options": [
+        { "id": "a", "label": "Montreal for our pizza nights", "emoji": "🍕", "tone": "gold" },
+        { "id": "b", "label": "Quebec for architecture", "emoji": "🏰", "tone": "sage" },
+        { "id": "c", "label": "Ehh, I guess your company sometimes", "emoji": "😏", "tone": "blush" }
+      ],
+      "correctOptionId": "c",
+      "allOptionsCorrect": true,
+      "defaultWrongQuip": "All answers are winners here!",
+      "correctNote": "Aww, best answer (even though every option was right)!",
+      "correctNotes": {
+        "a": "All answers were right, so you still get your coin... though I'm kinda offended you didn't choose the last one 😒",
+        "b": "All answers were right, so you still get your coin... though I'm kinda offended you didn't choose the last one 😒",
+        "c": "Best answer—knew it! (Even though all answers were right 💛)"
+      }
+    },
+    {
       "id": "q-first-date",
       "question": "Where was our first date?",
       "subtitle": "Holiday Memory Quiz",

@@ -345,7 +345,11 @@ export function GameProvider({ children }: { children: ReactNode }) {
         return { correct: false, message: 'Question not found.', earnedCoins: 0 }
       }
 
-      if (optionId !== quiz.correctOptionId) {
+      const isCorrect = quiz.allOptionsCorrect
+        ? true
+        : optionId === quiz.correctOptionId
+
+      if (!isCorrect) {
         const quip = quiz.wrongQuips?.[optionId] ?? quiz.defaultWrongQuip
         const alertModal = quiz.wrongAlerts?.[optionId]
         return { correct: false, message: quip, earnedCoins: 0, alertModal }
@@ -371,7 +375,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
       return {
         correct: true,
-        message: quiz.correctNote,
+        message: quiz.correctNotes?.[optionId] ?? quiz.correctNote,
         earnedCoins,
       }
     },
