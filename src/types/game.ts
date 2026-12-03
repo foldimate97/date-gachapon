@@ -15,7 +15,19 @@ export type CapsuleStyle =
 
 export type OnboardingIllustration = 'gift-tag' | 'gachapon-mini' | 'wallet-mini'
 
-export type QuizIllustration = 'winter-couple' | 'coffee-mugs' | 'snowy-walk' | 'cozy-home'
+export type QuizIllustration =
+  | 'first-date-table'
+  | 'storefront-kiss'
+  | 'after-kiss-cravings'
+  | 'cold-spring-river'
+  | 'canada-trip'
+  | 'cinema-date'
+  | 'bar-football'
+  | 'baseball-stadium'
+  | 'winter-couple'
+  | 'coffee-mugs'
+  | 'snowy-walk'
+  | 'cozy-home'
 
 export interface GameMeta {
   appTitle: string

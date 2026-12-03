@@ -11,7 +11,7 @@
     "coinsPerCorrectAnswer": 1,
     "coinsPerPull": 2,
     "shuffleCoupons": false,
-    "defaultValidity": "VALID CHRISTMAS DAY & BEYOND"
+    "defaultValidity": "VALID ONCE · NO EXPIRATION"
   },
   "onboarding": {
     "envelopeTo": "For You",
@@ -47,7 +47,7 @@
       "question": "What did we eat first on our first date?",
       "subtitle": "First Date Memory",
       "image": null,
-      "illustration": "coffee-mugs",
+      "illustration": "first-date-table",
       "options": [
         { "id": "a", "label": "Pancakes and Fries", "emoji": "🍟", "tone": "gold" },
         { "id": "b", "label": "Pancakes and Toast", "emoji": "🥞", "tone": "sage" },
@@ -66,7 +66,7 @@
       "question": "In front of which store did YOU kiss me first?",
       "subtitle": "First Kiss Memory",
       "image": null,
-      "illustration": "snowy-walk",
+      "illustration": "storefront-kiss",
       "options": [
         { "id": "a", "label": "In front of Carhartt WIP store", "emoji": "🧥", "tone": "gold" },
         { "id": "b", "label": "In front of your mom", "emoji": "😳", "tone": "sage" },
@@ -91,7 +91,7 @@
       "question": "What did we eat after you kissed me?",
       "subtitle": "After-Kiss Cravings",
       "image": null,
-      "illustration": "cozy-home",
+      "illustration": "after-kiss-cravings",
       "options": [
         { "id": "a", "label": "Nothing, I lost my appetite", "tone": "gold" },
         { "id": "b", "label": "Hehe, I wanted you but wasn’t an option yet 😶", "tone": "sage" },
@@ -120,7 +120,7 @@
       "question": "How many times have we visited Cold Spring?",
       "subtitle": "Upstate Memories",
       "image": null,
-      "illustration": "winter-couple",
+      "illustration": "cold-spring-river",
       "options": [
         { "id": "a", "label": "I’m always there in spirit, best second date", "tone": "gold" },
         { "id": "b", "label": "Twice, or three times if you count passing through", "tone": "sage" },
@@ -146,7 +146,7 @@
       "question": "What did you like most in Canada?",
       "subtitle": "Canada Trip",
       "image": null,
-      "illustration": "snowy-walk",
+      "illustration": "canada-trip",
       "options": [
         { "id": "a", "label": "Montreal for our pizza nights", "emoji": "🍕", "tone": "gold" },
         { "id": "b", "label": "Quebec for architecture", "emoji": "🏰", "tone": "sage" },
@@ -167,7 +167,7 @@
       "question": "What movie did we watch together in cinema?",
       "subtitle": "Movie Date",
       "image": null,
-      "illustration": "cozy-home",
+      "illustration": "cinema-date",
       "options": [
         { "id": "a", "label": "Ehhh the popcorn was good", "emoji": "🍿", "tone": "gold" },
         { "id": "b", "label": "Some dude wondering for years", "emoji": "🎬", "tone": "sage" },
@@ -186,7 +186,7 @@
       "question": "What football match did we watch in full in a bar?",
       "subtitle": "Match Day Memory",
       "image": null,
-      "illustration": "coffee-mugs",
+      "illustration": "bar-football",
       "options": [
         { "id": "a", "label": "Tea drinkers against the Vikings", "emoji": "⚽", "tone": "gold" },
         { "id": "b", "label": "Some snail eaters against Tea drinkers", "emoji": "🐌", "tone": "sage" },
@@ -205,7 +205,7 @@
       "question": "Would you go to watch another baseball game?",
       "subtitle": "Ballpark Check",
       "image": null,
-      "illustration": "winter-couple",
+      "illustration": "baseball-stadium",
       "options": [
         { "id": "a", "label": "Booooooring", "emoji": "😴", "tone": "gold" },
         { "id": "b", "label": "Maybe for food?", "emoji": "🌭", "tone": "sage" },
@@ -267,7 +267,7 @@
       "emoji": "🎁",
       "description": "Pick out your Sephora favorites—buy one item and the second one is officially on me.",
       "finePrint": "*Please don’t be too greedy, sweetie",
-      "validity": "VALID CHRISTMAS DAY & BEYOND",
+      "validity": "VALID ONCE · NO EXPIRATION",
       "barcodeCode": "GRAND-SEPHORA-BOGO-04",
       "walletTheme": "gold-stripe",
       "capsuleStyle": "gold-ribbon"
