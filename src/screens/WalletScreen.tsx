@@ -16,7 +16,9 @@ export function WalletScreen() {
     setActiveScreen,
   } = useGame()
 
-  const unlocked = progress.unlockedCoupons
+  const unlocked = progress.unlockedCoupons.filter((record) =>
+    Boolean(getCouponById(record.couponId)),
+  )
   const [focusedCouponId, setFocusedCouponId] = useState<string | null>(null)
   const [isStackedMode, setIsStackedMode] = useState(true)
 

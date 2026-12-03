@@ -80,6 +80,9 @@ export function WalletPassCard({
 }: WalletPassCardProps) {
   const isRedeemed = Boolean(record.redeemedAt)
   const isLastInStack = index === totalCount - 1
+  const isRare = coupon.rarity === 'rare'
+  const isGrand = coupon.rarity === 'grand'
+  const isSpecialRarity = isRare || isGrand
 
   // Theme-specific boutique stationery shells matching the concept sketch
   const renderThemeDecor = () => {
@@ -95,6 +98,12 @@ export function WalletPassCard({
               aria-hidden="true"
               className="pointer-events-none absolute inset-[7px] rounded-[15px] bg-[#D8B66D] border border-ink/25"
             />
+            {isSpecialRarity && (
+              <div
+                aria-hidden="true"
+                className="rare-foil-sheen pointer-events-none absolute inset-y-0 left-0 w-1/2 z-[5]"
+              />
+            )}
           </>
         )
       case 'evergreen':
@@ -112,9 +121,15 @@ export function WalletPassCard({
           <>
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-[6px] rounded-[16px] border border-gold-soft/45"
+              className="pointer-events-none absolute inset-[6px] rounded-[16px] border-[1.4px] border-gold-soft/65"
             />
-            <HollySprig className="w-6 h-6 absolute top-2 right-2.5 pointer-events-none opacity-90" flip />
+            {isSpecialRarity && (
+              <div
+                aria-hidden="true"
+                className="rare-foil-sheen pointer-events-none absolute inset-y-0 left-0 w-1/2 z-[5]"
+              />
+            )}
+            <HollySprig className="w-6 h-6 absolute top-2.5 right-11 pointer-events-none opacity-85" flip />
           </>
         )
       case 'blush-ribbon':
@@ -146,12 +161,12 @@ export function WalletPassCard({
   const baseThemeSurface: Record<CouponItem['walletTheme'], string> = {
     'gold-stripe': 'bg-[#C9A45C] text-ink',
     evergreen: 'bg-[#B3C8B5] text-ink',
-    cranberry: 'bg-[#B94E4A] text-paper',
+    cranberry: 'bg-[#A83E3A] text-paper',
     'blush-ribbon': 'bg-[#E9D7DF] text-ink',
   }
 
   const mutedTextClass =
-    coupon.walletTheme === 'cranberry' ? 'text-paper/80' : 'text-ink/70'
+    coupon.walletTheme === 'cranberry' ? 'text-paper/85' : 'text-ink/70'
 
   const ctaButtonClass =
     coupon.walletTheme === 'cranberry'
@@ -208,8 +223,14 @@ export function WalletPassCard({
             }
           }
         }}
-        className={`relative w-full rounded-[22px] border-[1.8px] border-ink/35 overflow-hidden text-left cursor-pointer select-none shadow-[0_-6px_16px_-10px_rgba(46,42,39,0.22),0_12px_24px_-14px_rgba(46,42,39,0.34)] transition-shadow focus:outline-none focus-visible:ring-2 focus-visible:ring-cranberry ${
+        className={`relative w-full rounded-[22px] overflow-hidden text-left cursor-pointer select-none transition-shadow focus:outline-none focus-visible:ring-2 focus-visible:ring-cranberry ${
           baseThemeSurface[coupon.walletTheme]
+        } ${
+          isGrand
+            ? 'border-[2.2px] border-[#7E5D1D] shadow-[0_-6px_16px_-10px_rgba(46,42,39,0.22),0_16px_30px_-14px_rgba(166,125,40,0.55)]'
+            : isRare
+              ? 'border-[2.2px] border-[#F0D79E]/85 shadow-[0_-6px_16px_-10px_rgba(46,42,39,0.22),0_16px_28px_-14px_rgba(160,55,52,0.5)]'
+              : 'border-[1.8px] border-ink/35 shadow-[0_-6px_16px_-10px_rgba(46,42,39,0.22),0_12px_24px_-14px_rgba(46,42,39,0.34)]'
         } ${isFocused ? 'ring-2 ring-ink/25 shadow-[0_18px_32px_-16px_rgba(46,42,39,0.42)]' : ''}`}
       >
         {renderThemeDecor()}
@@ -220,17 +241,35 @@ export function WalletPassCard({
           }`}
         >
           {/* Card top strip (always visible even when stacked!) */}
-          <div className="flex items-start justify-between gap-2">
-            <span
-              className={`text-[10px] uppercase tracking-[0.2em] font-bold ${mutedTextClass} ${
+          <div className="flex items-center justify-between gap-2">
+            <div
+              className={`flex items-center gap-1.5 flex-wrap ${
                 coupon.walletTheme === 'evergreen' ||
                 coupon.walletTheme === 'blush-ribbon'
                   ? 'pl-7'
-                  : ''
+                  : coupon.walletTheme === 'gold-stripe'
+                    ? 'pl-1'
+                    : ''
               }`}
             >
-              {coupon.eyebrow}
-            </span>
+              {coupon.rarityLabel && isSpecialRarity ? (
+                <span
+                  className={`inline-flex items-center px-2 py-0.5 rounded-full text-[9.5px] font-extrabold uppercase tracking-[0.16em] shadow-xs ${
+                    isGrand
+                      ? 'bg-ink text-[#F3DFA6] border border-[#EBD8AE]/50'
+                      : 'bg-[#F5E2B8] text-[#7D2421] border border-[#FFF5DF]/70'
+                  }`}
+                >
+                  {coupon.rarityLabel}
+                </span>
+              ) : (
+                <span
+                  className={`text-[10px] uppercase tracking-[0.2em] font-bold ${mutedTextClass}`}
+                >
+                  {coupon.eyebrow}
+                </span>
+              )}
+            </div>
 
             {isRedeemed ? (
               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-paper/92 text-cranberry border-[1.5px] border-cranberry text-[10px] font-extrabold uppercase tracking-wider -rotate-3 shadow-xs shrink-0">
@@ -249,7 +288,7 @@ export function WalletPassCard({
 
           {/* Card headline */}
           <h2
-            className={`font-display text-[22px] leading-tight font-bold mt-1.5 tracking-tight ${
+            className={`font-display text-[21px] leading-tight font-bold mt-1.5 tracking-tight ${
               coupon.walletTheme === 'gold-stripe' ? 'px-1' : ''
             }`}
           >
@@ -262,13 +301,19 @@ export function WalletPassCard({
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.18 }}
-              className={`mt-2.5 space-y-3 ${
+              className={`mt-2 space-y-2.5 ${
                 coupon.walletTheme === 'gold-stripe' ? 'px-1' : ''
               }`}
             >
               <p className={`text-xs leading-relaxed ${mutedTextClass}`}>
                 {coupon.description}
               </p>
+
+              {coupon.finePrint && (
+                <p className={`text-[10.5px] italic font-medium ${mutedTextClass}`}>
+                  {coupon.finePrint}
+                </p>
+              )}
 
               <div className="flex items-center justify-between gap-2 pt-1">
                 <span

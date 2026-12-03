@@ -84,12 +84,20 @@ export interface QuizItem {
   correctNotes?: Partial<Record<string, string>>
 }
 
+export type CouponRarity = 'basic' | 'rare' | 'grand'
+
 export interface CouponItem {
   id: string
   eyebrow: string
   title: string
   emoji: string
   description: string
+  /** Optional small readable condition/fine print (e.g. "*Maximum $50 value") */
+  finePrint?: string
+  /** Visual emphasis tier: basic rewards vs rare & grand prizes */
+  rarity?: CouponRarity
+  /** Optional foil badge text shown on rare/grand prizes */
+  rarityLabel?: string
   validity?: string
   barcodeCode: string
   walletTheme: WalletTheme

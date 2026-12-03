@@ -86,7 +86,7 @@
   box-shadow: 0 1px 0 rgba(46, 42, 39, 0.08);
 }
 
-/* Candy-stripe voucher border (Screen 5) */
+/* Candy-stripe voucher border (Screen 5 — Basic rewards) */
 .voucher-stripe-frame {
   background: repeating-linear-gradient(
     -45deg,
@@ -94,6 +94,28 @@
     #2E2A27 8px,
     #FAF6EF 8px,
     #FAF6EF 16px
+  );
+}
+
+/* Festive crimson & antique gold border (Rare prize) */
+.voucher-stripe-rare {
+  background: repeating-linear-gradient(
+    -45deg,
+    #9F3936 0px,
+    #9F3936 8px,
+    #F3E2BA 8px,
+    #F3E2BA 16px
+  );
+}
+
+/* Luxe jet-ink & champagne gold border (Grand prize) */
+.voucher-stripe-grand {
+  background: repeating-linear-gradient(
+    -45deg,
+    #262220 0px,
+    #262220 8px,
+    #DEC077 8px,
+    #DEC077 16px
   );
 }
 
@@ -106,6 +128,26 @@
     transparent 7px,
     transparent 14px
   );
+}
+
+/* Gentle, classy metallic foil sheen for rare & grand cards */
+@keyframes rareFoilSweep {
+  0% {
+    transform: translateX(-140%) skewX(-22deg);
+  }
+  42%, 100% {
+    transform: translateX(240%) skewX(-22deg);
+  }
+}
+
+.rare-foil-sheen {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 250, 232, 0.34) 50%,
+    transparent 100%
+  );
+  animation: rareFoilSweep 4.8s ease-in-out infinite;
 }
 
 /* Authentic textured letterpress rubber stamp finish (Screen 5) */

@@ -149,6 +149,10 @@ export function RevealScreen() {
   }
 
   // Stage 3B: Cracked top halves + tilted bow-topped scalloped ticket + bottom bowl
+  const isRare = pendingCoupon.rarity === 'rare'
+  const isGrand = pendingCoupon.rarity === 'grand'
+  const isSpecialRarity = isRare || isGrand
+
   return (
     <div className="flex-1 flex flex-col justify-between items-center text-center py-2 gap-3 relative">
       <FestiveBurst variant="capsule" />
@@ -161,31 +165,97 @@ export function RevealScreen() {
         initial={{ opacity: 0, scale: 0.68, y: 34, rotate: -7 }}
         animate={{ opacity: 1, scale: 1, y: 0, rotate: -1.8 }}
         transition={{ type: 'spring', stiffness: 165, damping: 17, delay: 0.08 }}
-        className="w-full max-w-[310px] relative"
+        className="w-full max-w-[314px] relative"
       >
+        {/* Warm prestige glow behind the two rarest prizes */}
+        {isSpecialRarity && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -inset-4 rounded-[30px] blur-xl opacity-75"
+            style={{
+              background: isGrand
+                ? 'radial-gradient(circle, rgba(222,192,119,0.75) 0%, rgba(201,164,92,0.2) 58%, transparent 78%)'
+                : 'radial-gradient(circle, rgba(185,78,74,0.48) 0%, rgba(235,216,174,0.28) 58%, transparent 78%)',
+            }}
+          />
+        )}
+
         <RibbonBowCrest />
 
-        <div className="relative rounded-[20px] bg-paper border-[2px] border-ink/75 px-6 py-6 shadow-[0_14px_28px_-14px_rgba(46,42,39,0.3)]">
+        <div
+          className={`relative rounded-[20px] px-6 py-6 overflow-hidden ${
+            isGrand
+              ? 'bg-[#FFFDF6] border-[2.4px] border-[#B88F3E] shadow-[0_18px_36px_-12px_rgba(184,143,62,0.48)]'
+              : isRare
+                ? 'bg-[#FFFBF8] border-[2.4px] border-cranberry shadow-[0_18px_34px_-12px_rgba(180,75,72,0.42)]'
+                : 'bg-paper border-[2px] border-ink/75 shadow-[0_14px_28px_-14px_rgba(46,42,39,0.3)]'
+          }`}
+        >
+          {/* Subtle metallic sheen sweep on rare & grand tickets */}
+          {isSpecialRarity && (
+            <div
+              aria-hidden="true"
+              className="rare-foil-sheen pointer-events-none absolute inset-y-0 left-0 w-1/2 z-0"
+            />
+          )}
+
           {/* Decorative ticket side notches */}
           <span
             aria-hidden="true"
-            className="absolute -left-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-paper border-r-[2px] border-ink/75"
+            className={`absolute -left-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-paper border-r-[2px] ${
+              isGrand
+                ? 'border-[#B88F3E]'
+                : isRare
+                  ? 'border-cranberry'
+                  : 'border-ink/75'
+            }`}
           />
           <span
             aria-hidden="true"
-            className="absolute -right-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-paper border-l-[2px] border-ink/75"
+            className={`absolute -right-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-paper border-l-[2px] ${
+              isGrand
+                ? 'border-[#B88F3E]'
+                : isRare
+                  ? 'border-cranberry'
+                  : 'border-ink/75'
+            }`}
           />
           {/* Fine dashed inner frame */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-2 rounded-[14px] border border-dashed border-gold"
+            className={`pointer-events-none absolute inset-2 rounded-[14px] border border-dashed ${
+              isGrand
+                ? 'border-[#C9A45C]'
+                : isRare
+                  ? 'border-cranberry/55'
+                  : 'border-gold'
+            }`}
           />
 
-          <p className="relative z-10 text-[11px] uppercase tracking-[0.2em] font-bold text-cranberry mb-1.5">
+          {/* Rarity foil badge for the two rarest prizes */}
+          {pendingCoupon.rarityLabel && isSpecialRarity && (
+            <div className="relative z-10 mb-2 flex justify-center">
+              <span
+                className={`inline-flex items-center gap-1 px-3 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-[0.2em] shadow-xs ${
+                  isGrand
+                    ? 'bg-ink text-[#F3DFA6] border border-[#C9A45C]'
+                    : 'bg-cranberry text-[#FFF5E4] border border-[#EBD8AE]/65'
+                }`}
+              >
+                {pendingCoupon.rarityLabel}
+              </span>
+            </div>
+          )}
+
+          <p
+            className={`relative z-10 text-[11px] uppercase tracking-[0.2em] font-bold mb-1.5 ${
+              isGrand ? 'text-[#9A742C]' : 'text-cranberry'
+            }`}
+          >
             {pendingCoupon.eyebrow}
           </p>
 
-          <h1 className="relative z-10 font-display text-[26px] leading-tight font-bold text-ink mb-2">
+          <h1 className="relative z-10 font-display text-[25px] leading-tight font-bold text-ink mb-2">
             {pendingCoupon.title}{' '}
             <span aria-hidden="true" className="inline-block align-baseline text-2xl">
               {pendingCoupon.emoji}
@@ -195,6 +265,12 @@ export function RevealScreen() {
           <p className="relative z-10 text-xs text-ink-muted leading-relaxed">
             {pendingCoupon.description}
           </p>
+
+          {pendingCoupon.finePrint && (
+            <p className="relative z-10 text-[11px] italic text-ink-muted/90 mt-2.5 pt-2 border-t border-ink/10">
+              {pendingCoupon.finePrint}
+            </p>
+          )}
         </div>
       </motion.div>
 

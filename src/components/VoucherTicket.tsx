@@ -64,6 +64,14 @@ export function VoucherTicket({
     [coupon.barcodeCode],
   )
 
+  const isRare = coupon.rarity === 'rare'
+  const isGrand = coupon.rarity === 'grand'
+  const stripeFrameClass = isGrand
+    ? 'voucher-stripe-grand'
+    : isRare
+      ? 'voucher-stripe-rare'
+      : 'voucher-stripe-frame'
+
   return (
     <motion.div
       animate={
@@ -82,8 +90,10 @@ export function VoucherTicket({
       }
       className="relative w-full"
     >
-      {/* Candy-stripe outer stationery frame */}
-      <div className="voucher-stripe-frame relative rounded-[24px] p-[11px] border-[1.8px] border-ink/80 shadow-[0_18px_36px_-18px_rgba(46,42,39,0.34)] overflow-hidden">
+      {/* Rarity-aware candy-stripe outer stationery frame */}
+      <div
+        className={`${stripeFrameClass} relative rounded-[24px] p-[11px] border-[1.8px] border-ink/80 shadow-[0_18px_36px_-18px_rgba(46,42,39,0.34)] overflow-hidden`}
+      >
         {/* Top semicircular ticket notch cutout */}
         <span
           aria-hidden="true"
@@ -96,25 +106,63 @@ export function VoucherTicket({
         />
 
         {/* Inner ivory paper voucher body */}
-        <div className="relative rounded-[14px] bg-paper border-[1.6px] border-ink/75 px-5 pt-8 pb-6 text-center overflow-hidden">
+        <div
+          className={`relative rounded-[14px] border-[1.6px] px-5 pt-7 pb-6 text-center overflow-hidden ${
+            isGrand
+              ? 'bg-[#FFFDF7] border-[#B88F3E]'
+              : isRare
+                ? 'bg-[#FFFBF9] border-cranberry/80'
+                : 'bg-paper border-ink/75'
+          }`}
+        >
           {/* 4 Hand-drawn holly corner sprigs */}
           <HollySprig className="w-7 h-7 absolute top-2 left-2" />
           <HollySprig className="w-7 h-7 absolute top-2 right-2" flip />
           <HollySprig className="w-6 h-6 absolute bottom-2 left-2 opacity-90" />
           <HollySprig className="w-6 h-6 absolute bottom-2 right-2 opacity-90" flip />
 
+          {/* Rarity foil badge for Rare & Grand prizes */}
+          {coupon.rarityLabel && (isRare || isGrand) && (
+            <div className="mb-2 flex justify-center">
+              <span
+                className={`inline-flex items-center px-3 py-0.5 rounded-full text-[9.5px] font-extrabold uppercase tracking-[0.2em] shadow-xs ${
+                  isGrand
+                    ? 'bg-ink text-[#F3DFA6] border border-[#C9A45C]'
+                    : 'bg-cranberry text-[#FFF5E4] border border-[#EBD8AE]/65'
+                }`}
+              >
+                {coupon.rarityLabel}
+              </span>
+            </div>
+          )}
+
           {/* Eyebrow & Hero Title */}
-          <p className="text-[10.5px] uppercase tracking-[0.22em] font-bold text-cranberry mb-2">
+          <p
+            className={`text-[10.5px] uppercase tracking-[0.22em] font-bold mb-2 ${
+              isGrand ? 'text-[#9A742C]' : 'text-cranberry'
+            }`}
+          >
             {coupon.eyebrow}
           </p>
 
-          <h1 className="font-display text-[30px] leading-[1.08] font-bold text-ink tracking-tight mb-2.5">
+          <h1 className="font-display text-[28px] leading-[1.1] font-bold text-ink tracking-tight mb-2.5">
             {coupon.title}
           </h1>
 
-          <p className="text-xs text-ink-muted leading-relaxed max-w-[235px] mx-auto mb-5">
+          <p className="text-xs text-ink-muted leading-relaxed max-w-[240px] mx-auto mb-2">
             {coupon.description}
           </p>
+
+          {coupon.finePrint ? (
+            <p
+              id="voucher-fine-print"
+              className="text-[11px] italic font-medium text-ink-muted/95 max-w-[235px] mx-auto mb-4"
+            >
+              {coupon.finePrint}
+            </p>
+          ) : (
+            <div className="mb-3" />
+          )}
 
           {/* Deterministic SVG Barcode */}
           <div className="mx-auto max-w-[210px] py-1.5">
