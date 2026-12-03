@@ -6,6 +6,8 @@ import {
   useTransform,
 } from 'framer-motion'
 import { Check, ChevronsRight } from 'lucide-react'
+import { triggerVibration } from '../services/haptics'
+import { playSliderSnapBack, playSliderTick } from '../services/soundEffects'
 
 interface SlideToRedeemBarProps {
   onRedeem: () => void
@@ -15,6 +17,7 @@ interface SlideToRedeemBarProps {
 const KNOB_SIZE = 48
 const TRACK_PADDING = 5
 const REDEEM_THRESHOLD = 0.82
+const DETENT_THRESHOLDS = [0.22, 0.45, 0.66, 0.82]
 
 export function SlideToRedeemBar({
   onRedeem,
@@ -32,6 +35,7 @@ export function SlideToRedeemBar({
   const pointerIdRef = useRef<number | null>(null)
   const dragOriginClientXRef = useRef<number>(0)
   const dragOriginKnobXRef = useRef<number>(0)
+  const lastDetentStepRef = useRef<number>(0)
 
   // Measure responsive track width so drag bounds stay exact across 320px–390px+ screens
   useEffect(() => {
@@ -77,14 +81,7 @@ export function SlideToRedeemBar({
     setIsNearThreshold(false)
     setEarlyReleaseHint(false)
 
-    // Light tactile haptic tap on supported mobile browsers
-    if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
-      try {
-        navigator.vibrate([18, 30, 50])
-      } catch {
-        // Ignore unsupported vibration errors
-      }
-    }
+    triggerVibration('stampSlam')
 
     animate(x, maxDragX, {
       type: 'spring',
@@ -105,8 +102,11 @@ export function SlideToRedeemBar({
     pointerIdRef.current = e.pointerId
     dragOriginClientXRef.current = e.clientX
     dragOriginKnobXRef.current = x.get()
+    lastDetentStepRef.current = 0
     setIsDragging(true)
     setEarlyReleaseHint(false)
+    playSliderTick(0)
+    triggerVibration('sliderTick')
   }
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -114,7 +114,6 @@ export function SlideToRedeemBar({
 
     const rawNext =
       dragOriginKnobXRef.current + (e.clientX - dragOriginClientXRef.current)
-    // Gentle resistance right past the edge
     let clamped = Math.max(0, rawNext)
     if (clamped > maxDragX) {
       clamped = maxDragX
@@ -123,6 +122,21 @@ export function SlideToRedeemBar({
     x.set(clamped)
     const ratio = maxDragX > 0 ? clamped / maxDragX : 0
     setIsNearThreshold(ratio >= REDEEM_THRESHOLD)
+
+    // Progressive tactile detent ticks as she slides across the track
+    let step = 0
+    for (let i = 0; i < DETENT_THRESHOLDS.length; i += 1) {
+      if (ratio >= DETENT_THRESHOLDS[i]) {
+        step = i + 1
+      }
+    }
+    if (step !== lastDetentStepRef.current) {
+      if (step > lastDetentStepRef.current) {
+        playSliderTick(step)
+        triggerVibration('sliderTick')
+      }
+      lastDetentStepRef.current = step
+    }
 
     if (ratio >= 0.98) {
       pointerIdRef.current = null
@@ -144,11 +158,17 @@ export function SlideToRedeemBar({
     }
 
     setIsNearThreshold(false)
+    lastDetentStepRef.current = 0
     animate(x, 0, {
       type: 'spring',
       stiffness: 460,
       damping: 28,
     })
+
+    if (ratio >= 0.14) {
+      playSliderSnapBack()
+      triggerVibration('soft')
+    }
 
     if (ratio >= 0.22) {
       setEarlyReleaseHint(true)

@@ -1,7 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import { Download } from 'lucide-react'
-import { playCapsulePop, playWalletSave } from '../services/soundEffects'
+import { HapticButton } from '../components/HapticButton'
+import { triggerVibration } from '../services/haptics'
+import {
+  playCapsuleCrackSnap,
+  playCapsulePop,
+  playWalletSave,
+} from '../services/soundEffects'
 import { useGame } from '../store/GameContext'
 import { FestiveBurst } from '../components/FestiveBurst'
 import { SnowflakeDot } from '../components/HolidayAccents'
@@ -51,9 +57,11 @@ export function RevealScreen() {
   const handleTapCapsule = () => {
     if (isCracking) return
     setIsCracking(true)
+    playCapsuleCrackSnap()
     crackTimerRef.current = window.setTimeout(() => {
       setIsCracking(false)
       playCapsulePop()
+      triggerVibration('capsulePop')
       crackPendingCapsule()
     }, 260)
   }
@@ -74,9 +82,10 @@ export function RevealScreen() {
           <SnowflakeDot className="w-4 h-4" />
         </div>
 
-        <motion.button
-          type="button"
+        <HapticButton
           id="btn-crack-capsule"
+          haptic="capsuleCrack"
+          disabled={isCracking}
           onClick={handleTapCapsule}
           whileHover={!isCracking ? { scale: 1.04 } : undefined}
           whileTap={{ scale: 0.91 }}
@@ -97,14 +106,14 @@ export function RevealScreen() {
               : { duration: 2.2, repeat: Infinity, repeatDelay: 0.4, ease: 'easeInOut' }
           }
           aria-label="Tap to crack open capsule"
-          className="relative p-2 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-cranberry cursor-pointer"
+          className="relative p-2 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-cranberry inline-flex items-center justify-center"
         >
           <PatternedCapsuleClosed
             style={pendingCoupon.capsuleStyle}
             cracking={isCracking}
             className="w-48 h-48 drop-shadow-[0_12px_20px_rgba(46,42,39,0.16)]"
           />
-        </motion.button>
+        </HapticButton>
 
         <div className="space-y-1.5">
           <h1 className="font-display text-[25px] leading-snug font-semibold text-ink">
@@ -176,9 +185,9 @@ export function RevealScreen() {
       </div>
 
       {/* Save to Wallet CTA */}
-      <motion.button
-        type="button"
+      <HapticButton
         id="btn-save-to-wallet"
+        haptic="walletSave"
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.22, duration: 0.28 }}
@@ -190,7 +199,7 @@ export function RevealScreen() {
       >
         <span>Save to Wallet</span>
         <Download className="w-4 h-4" />
-      </motion.button>
+      </HapticButton>
     </div>
   )
 }

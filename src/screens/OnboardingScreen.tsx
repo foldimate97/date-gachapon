@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, type PanInfo } from 'framer-motion'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { HapticButton } from '../components/HapticButton'
 import { playEnvelopeOpen, playPageFlip } from '../services/soundEffects'
 import { useGame } from '../store/GameContext'
 import {
@@ -163,13 +164,14 @@ export function OnboardingScreen() {
         </motion.div>
 
         <div className="relative" style={{ perspective: '900px' }}>
-          <motion.button
-            type="button"
+          <HapticButton
             id="btn-open-envelope"
+            haptic="capsuleCrack"
+            disabled={isOpening}
             onClick={handleOpenEnvelope}
             whileHover={!isOpening ? { scale: 1.025 } : undefined}
             whileTap={!isOpening ? { scale: 0.97 } : undefined}
-            className="group relative w-68 h-46 rounded-2xl bg-paper-warm border-[1.6px] border-ink/28 shadow-[0_18px_36px_-18px_rgba(46,42,39,0.34)] flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-cranberry cursor-pointer"
+            className="group relative w-68 h-46 rounded-2xl bg-paper-warm border-[1.6px] border-ink/28 shadow-[0_18px_36px_-18px_rgba(46,42,39,0.34)] flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-cranberry"
           >
             {/* Emerging stationery letter card inside envelope */}
             <motion.div
@@ -253,7 +255,7 @@ export function OnboardingScreen() {
             >
               <WaxSealIcon className="w-16 h-16 drop-shadow-sm" />
             </motion.div>
-          </motion.button>
+          </HapticButton>
 
           {/* Sparkle burst on opening */}
           {isOpening && (
@@ -395,15 +397,15 @@ export function OnboardingScreen() {
               Back
             </button>
           )}
-          <button
-            type="button"
+          <HapticButton
             id="btn-onboarding-next"
+            haptic="tap"
             onClick={goNext}
             className="stationery-pill flex-1 py-3 px-5 rounded-full bg-evergreen text-paper text-sm font-semibold inline-flex items-center justify-center gap-1.5 hover:bg-evergreen-deep"
           >
             <span>{isLastSlide ? content.onboarding.ctaLabel : 'Next'}</span>
             <ChevronRight className="w-4 h-4" />
-          </button>
+          </HapticButton>
         </div>
       </div>
     </motion.div>

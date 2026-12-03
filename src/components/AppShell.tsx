@@ -11,9 +11,11 @@ import {
 } from 'lucide-react'
 import {
   getSoundMuted,
+  playSoftTap,
   subscribeSoundMuted,
   toggleSoundMuted,
 } from '../services/soundEffects'
+import { triggerVibration } from '../services/haptics'
 import { useGame } from '../store/GameContext'
 import type { ScreenId } from '../types/game'
 import { GoldCoinIcon } from './HolidayAccents'
@@ -85,7 +87,11 @@ export function AppShell({ children }: AppShellProps) {
               <button
                 type="button"
                 id="btn-open-guide"
-                onClick={openOnboardingGuide}
+                onClick={() => {
+                  playSoftTap()
+                  triggerVibration('soft')
+                  openOnboardingGuide()
+                }}
                 aria-label="How to play guide"
                 title="How to play"
                 className="w-8 h-8 rounded-full border border-ink/15 bg-paper-warm/80 flex items-center justify-center text-ink-muted hover:text-ink hover:bg-paper-warm transition-colors"
@@ -95,7 +101,13 @@ export function AppShell({ children }: AppShellProps) {
               <button
                 type="button"
                 id="btn-toggle-sound"
-                onClick={() => toggleSoundMuted()}
+                onClick={() => {
+                  const nextMuted = toggleSoundMuted()
+                  triggerVibration('soft')
+                  if (!nextMuted) {
+                    playSoftTap()
+                  }
+                }}
                 aria-label={isMuted ? 'Unmute sound effects' : 'Mute sound effects'}
                 aria-pressed={isMuted}
                 title={isMuted ? 'Sound off' : 'Sound on'}
@@ -110,7 +122,10 @@ export function AppShell({ children }: AppShellProps) {
               <button
                 type="button"
                 id="btn-sign-out"
-                onClick={() => void signOut()}
+                onClick={() => {
+                  playSoftTap()
+                  void signOut()
+                }}
                 aria-label="Sign out"
                 title="Sign out"
                 className="w-8 h-8 rounded-full border border-ink/15 bg-paper-warm/80 flex items-center justify-center text-ink-muted hover:text-ink hover:bg-paper-warm transition-colors"
@@ -164,6 +179,8 @@ export function AppShell({ children }: AppShellProps) {
                     type="button"
                     id={`nav-${item.id}`}
                     onClick={() => {
+                      playSoftTap()
+                      triggerVibration('soft')
                       if (item.id === 'machine' && pendingCoupon) {
                         setActiveScreen('reveal')
                       } else {

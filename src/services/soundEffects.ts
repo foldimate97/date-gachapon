@@ -3,6 +3,8 @@ const MUTE_STORAGE_KEY = 'holiday-date-gachapon:v1:muted'
 type Listener = (muted: boolean) => void
 
 let audioCtx: AudioContext | null = null
+let masterBus: DynamicsCompressorNode | null = null
+let gestureUnlockBound = false
 const listeners = new Set<Listener>()
 
 function readInitialMuted(): boolean {
@@ -16,7 +18,7 @@ function readInitialMuted(): boolean {
 
 let isMutedState = readInitialMuted()
 
-function getAudioContext(): AudioContext | null {
+function ensureAudioBus(): { ctx: AudioContext; out: AudioNode } | null {
   if (typeof window === 'undefined' || isMutedState) return null
   const Ctx =
     window.AudioContext ??
@@ -26,15 +28,47 @@ function getAudioContext(): AudioContext | null {
 
   if (!audioCtx) {
     audioCtx = new Ctx()
+    // Gentle master limiter keeps layered phone-speaker foley warm and never clipped
+    masterBus = audioCtx.createDynamicsCompressor()
+    masterBus.threshold.setValueAtTime(-14, audioCtx.currentTime)
+    masterBus.knee.setValueAtTime(18, audioCtx.currentTime)
+    masterBus.ratio.setValueAtTime(6, audioCtx.currentTime)
+    masterBus.attack.setValueAtTime(0.004, audioCtx.currentTime)
+    masterBus.release.setValueAtTime(0.12, audioCtx.currentTime)
+    masterBus.connect(audioCtx.destination)
   }
+
   if (audioCtx.state === 'suspended') {
     void audioCtx.resume().catch(() => {})
   }
-  return audioCtx
+
+  return { ctx: audioCtx, out: masterBus ?? audioCtx.destination }
+}
+
+/**
+ * Unlocks iOS Safari Web Audio cleanly on the very first touch/click anywhere in the app.
+ */
+export function initAudioUnlockOnFirstGesture(): void {
+  if (typeof window === 'undefined' || gestureUnlockBound) return
+  gestureUnlockBound = true
+
+  const unlock = () => {
+    const bus = ensureAudioBus()
+    if (bus && bus.ctx.state === 'suspended') {
+      void bus.ctx.resume().catch(() => {})
+    }
+    window.removeEventListener('pointerdown', unlock)
+    window.removeEventListener('touchstart', unlock)
+    window.removeEventListener('keydown', unlock)
+  }
+
+  window.addEventListener('pointerdown', unlock, { passive: true })
+  window.addEventListener('touchstart', unlock, { passive: true })
+  window.addEventListener('keydown', unlock, { passive: true })
 }
 
 function playTone(
-  ctx: AudioContext,
+  bus: { ctx: AudioContext; out: AudioNode },
   opts: {
     freq: number
     endFreq?: number
@@ -42,8 +76,10 @@ function playTone(
     duration: number
     type?: OscillatorType
     volume?: number
+    attack?: number
   },
 ) {
+  const { ctx, out } = bus
   const now = ctx.currentTime + (opts.startOffset ?? 0)
   const osc = ctx.createOscillator()
   const gain = ctx.createGain()
@@ -57,28 +93,32 @@ function playTone(
     )
   }
 
-  const peak = opts.volume ?? 0.08
+  const peak = opts.volume ?? 0.16
+  const attack = opts.attack ?? Math.min(0.012, opts.duration * 0.2)
   gain.gain.setValueAtTime(0.0001, now)
-  gain.gain.linearRampToValueAtTime(peak, now + Math.min(0.015, opts.duration * 0.25))
+  gain.gain.linearRampToValueAtTime(peak, now + attack)
   gain.gain.exponentialRampToValueAtTime(0.0001, now + opts.duration)
 
   osc.connect(gain)
-  gain.connect(ctx.destination)
+  gain.connect(out)
 
   osc.start(now)
-  osc.stop(now + opts.duration + 0.02)
+  osc.stop(now + opts.duration + 0.025)
 }
 
 function playFilteredNoise(
-  ctx: AudioContext,
+  bus: { ctx: AudioContext; out: AudioNode },
   opts: {
     startOffset?: number
     duration: number
     filterFreq: number
+    endFilterFreq?: number
+    filterType?: BiquadFilterType
     q?: number
     volume?: number
   },
 ) {
+  const { ctx, out } = bus
   const now = ctx.currentTime + (opts.startOffset ?? 0)
   const sampleCount = Math.max(1, Math.floor(ctx.sampleRate * opts.duration))
   const buffer = ctx.createBuffer(1, sampleCount, ctx.sampleRate)
@@ -91,22 +131,28 @@ function playFilteredNoise(
   source.buffer = buffer
 
   const filter = ctx.createBiquadFilter()
-  filter.type = 'bandpass'
+  filter.type = opts.filterType ?? 'bandpass'
   filter.frequency.setValueAtTime(opts.filterFreq, now)
+  if (opts.endFilterFreq !== undefined) {
+    filter.frequency.exponentialRampToValueAtTime(
+      Math.max(80, opts.endFilterFreq),
+      now + opts.duration,
+    )
+  }
   filter.Q.setValueAtTime(opts.q ?? 1.6, now)
 
   const gain = ctx.createGain()
-  const peak = opts.volume ?? 0.05
+  const peak = opts.volume ?? 0.12
   gain.gain.setValueAtTime(0.0001, now)
-  gain.gain.linearRampToValueAtTime(peak, now + 0.015)
+  gain.gain.linearRampToValueAtTime(peak, now + Math.min(0.015, opts.duration * 0.25))
   gain.gain.exponentialRampToValueAtTime(0.0001, now + opts.duration)
 
   source.connect(filter)
   filter.connect(gain)
-  gain.connect(ctx.destination)
+  gain.connect(out)
 
   source.start(now)
-  source.stop(now + opts.duration + 0.02)
+  source.stop(now + opts.duration + 0.025)
 }
 
 export function getSoundMuted(): boolean {
@@ -138,139 +184,379 @@ export function subscribeSoundMuted(listener: Listener): () => void {
   }
 }
 
-/** Soft paper rustle + warm celesta chime when breaking the wax seal */
+/** Ultra-subtle warm wooden tap tick for bottom navigation & UI toggles */
+export function playSoftTap(): void {
+  const bus = ensureAudioBus()
+  if (!bus) return
+  playTone(bus, {
+    freq: 640,
+    endFreq: 360,
+    duration: 0.04,
+    type: 'triangle',
+    volume: 0.09,
+    attack: 0.003,
+  })
+}
+
+/** Crisp wax-seal crack + parchment unfold rustle + warm 3-note celesta chime */
 export function playEnvelopeOpen(): void {
-  const ctx = getAudioContext()
-  if (!ctx) return
-  playFilteredNoise(ctx, { duration: 0.22, filterFreq: 1600, q: 1.2, volume: 0.045 })
-  playTone(ctx, { freq: 659.25, duration: 0.28, startOffset: 0.06, type: 'sine', volume: 0.06 })
-  playTone(ctx, { freq: 987.77, duration: 0.42, startOffset: 0.16, type: 'sine', volume: 0.055 })
+  const bus = ensureAudioBus()
+  if (!bus) return
+  // Crisp wax seal snap
+  playFilteredNoise(bus, {
+    duration: 0.06,
+    filterFreq: 2600,
+    q: 2.2,
+    volume: 0.16,
+  })
+  playTone(bus, {
+    freq: 420,
+    endFreq: 210,
+    duration: 0.065,
+    type: 'triangle',
+    volume: 0.12,
+  })
+  // Velvety parchment unfold
+  playFilteredNoise(bus, {
+    startOffset: 0.07,
+    duration: 0.28,
+    filterFreq: 1300,
+    endFilterFreq: 2400,
+    q: 1.0,
+    volume: 0.11,
+  })
+  // Cozy holiday celesta flourish
+  playTone(bus, { freq: 659.25, duration: 0.34, startOffset: 0.12, type: 'sine', volume: 0.14 })
+  playTone(bus, { freq: 830.61, duration: 0.36, startOffset: 0.21, type: 'sine', volume: 0.14 })
+  playTone(bus, { freq: 987.77, duration: 0.48, startOffset: 0.3, type: 'sine', volume: 0.15 })
+  playTone(bus, { freq: 1975.5, duration: 0.32, startOffset: 0.31, type: 'triangle', volume: 0.035 })
 }
 
-/** Subtle paper flutter when advancing onboarding cards */
+/** Tactile thick-paper page turn when swiping onboarding cards */
 export function playPageFlip(): void {
-  const ctx = getAudioContext()
-  if (!ctx) return
-  playFilteredNoise(ctx, { duration: 0.09, filterFreq: 2100, q: 1.5, volume: 0.025 })
+  const bus = ensureAudioBus()
+  if (!bus) return
+  playFilteredNoise(bus, {
+    duration: 0.12,
+    filterFreq: 1600,
+    endFilterFreq: 2900,
+    q: 1.3,
+    volume: 0.1,
+  })
+  playTone(bus, {
+    freq: 520,
+    endFreq: 680,
+    duration: 0.055,
+    type: 'sine',
+    volume: 0.05,
+  })
 }
 
-/** Playful, friendly wooden boop on a teasing wrong quiz guess */
+/** Playful, cheeky warm wooden marimba double-boop on a wrong quiz guess */
 export function playWrongQuip(): void {
-  const ctx = getAudioContext()
-  if (!ctx) return
-  playTone(ctx, { freq: 340, endFreq: 295, duration: 0.12, type: 'triangle', volume: 0.06 })
-  playTone(ctx, { freq: 270, endFreq: 235, duration: 0.14, startOffset: 0.1, type: 'triangle', volume: 0.05 })
+  const bus = ensureAudioBus()
+  if (!bus) return
+  playTone(bus, {
+    freq: 360,
+    endFreq: 315,
+    duration: 0.13,
+    type: 'triangle',
+    volume: 0.18,
+  })
+  playTone(bus, {
+    freq: 278,
+    endFreq: 230,
+    duration: 0.18,
+    startOffset: 0.11,
+    type: 'triangle',
+    volume: 0.17,
+  })
+  // Soft woody click accent
+  playFilteredNoise(bus, {
+    duration: 0.035,
+    filterFreq: 950,
+    q: 2.5,
+    volume: 0.07,
+  })
 }
 
-/** Crisp antique gold coin sparkle chime when earning +1 Coin */
+/** Bright glockenspiel sparkle + realistic antique brass coin clink */
 export function playCoinChime(): void {
-  const ctx = getAudioContext()
-  if (!ctx) return
-  playTone(ctx, { freq: 987.77, duration: 0.14, type: 'sine', volume: 0.065 })
-  playTone(ctx, { freq: 1318.5, duration: 0.34, startOffset: 0.08, type: 'sine', volume: 0.07 })
-  playTone(ctx, { freq: 2637, duration: 0.2, startOffset: 0.09, type: 'triangle', volume: 0.02 })
+  const bus = ensureAudioBus()
+  if (!bus) return
+  // Bright two-note chime
+  playTone(bus, { freq: 987.77, duration: 0.18, type: 'sine', volume: 0.16 })
+  playTone(bus, { freq: 1318.5, duration: 0.42, startOffset: 0.08, type: 'sine', volume: 0.19 })
+  // Metallic brass coin shimmer partials
+  playTone(bus, { freq: 2637.0, duration: 0.28, startOffset: 0.09, type: 'triangle', volume: 0.055 })
+  playTone(bus, { freq: 3951.1, duration: 0.18, startOffset: 0.095, type: 'sine', volume: 0.04 })
 }
 
-/** Metallic slot clink when coins drop into the gachapon coin slot */
+/** Extra celebratory shimmer when coin balance reaches coinsPerPull ("Machine Ready!") */
+export function playCoinsFullFanfare(): void {
+  const bus = ensureAudioBus()
+  if (!bus) return
+  const notes = [783.99, 987.77, 1174.66, 1567.98]
+  notes.forEach((freq, idx) => {
+    playTone(bus, {
+      freq,
+      duration: idx === notes.length - 1 ? 0.5 : 0.24,
+      startOffset: 0.22 + idx * 0.075,
+      type: 'sine',
+      volume: 0.13,
+    })
+  })
+}
+
+/** Double metallic coin-slot clink + coin dropping down the brass chute */
 export function playCoinInsert(): void {
-  const ctx = getAudioContext()
-  if (!ctx) return
-  playTone(ctx, { freq: 1480, endFreq: 1220, duration: 0.09, type: 'triangle', volume: 0.05 })
-  playTone(ctx, { freq: 1120, endFreq: 880, duration: 0.11, startOffset: 0.14, type: 'triangle', volume: 0.055 })
-  playTone(ctx, { freq: 740, duration: 0.16, startOffset: 0.28, type: 'sine', volume: 0.045 })
+  const bus = ensureAudioBus()
+  if (!bus) return
+  // First coin clink
+  playTone(bus, { freq: 1860, endFreq: 1520, duration: 0.085, type: 'triangle', volume: 0.15 })
+  playTone(bus, { freq: 3720, duration: 0.06, type: 'sine', volume: 0.05 })
+  // Second coin clink
+  playTone(bus, {
+    freq: 1620,
+    endFreq: 1280,
+    duration: 0.1,
+    startOffset: 0.15,
+    type: 'triangle',
+    volume: 0.16,
+  })
+  playTone(bus, { freq: 3240, duration: 0.07, startOffset: 0.15, type: 'sine', volume: 0.05 })
+  // Internal latch unlock chime
+  playTone(bus, { freq: 880, duration: 0.22, startOffset: 0.34, type: 'sine', volume: 0.13 })
+  playTone(bus, { freq: 1174.66, duration: 0.26, startOffset: 0.42, type: 'sine', volume: 0.12 })
 }
 
-/** Mechanical ratchet clicks + tumbling globe capsules + chute drop */
+/** Mechanical ratchet crank clicks -> hollow globe capsules clattering -> chute clunk */
 export function playCrankAndTumble(): void {
-  const ctx = getAudioContext()
-  if (!ctx) return
+  const bus = ensureAudioBus()
+  if (!bus) return
 
-  // 4 mechanical crank ratchet clicks
+  // 4 distinct mechanical ratchet gear clicks
   const clicks = [0, 0.13, 0.27, 0.42]
   clicks.forEach((offset, idx) => {
-    playFilteredNoise(ctx, {
+    playFilteredNoise(bus, {
       startOffset: offset,
-      duration: 0.045,
-      filterFreq: 1900 + idx * 140,
-      q: 3.2,
-      volume: 0.065,
+      duration: 0.048,
+      filterFreq: 1800 + idx * 180,
+      q: 3.4,
+      volume: 0.18,
     })
-    playTone(ctx, {
+    playTone(bus, {
       startOffset: offset,
-      freq: 520 + idx * 45,
-      endFreq: 280,
-      duration: 0.055,
+      freq: 560 + idx * 55,
+      endFreq: 260,
+      duration: 0.06,
       type: 'triangle',
-      volume: 0.04,
+      volume: 0.13,
     })
   })
 
-  // Light hollow tumbling capsules inside the globe
-  const tumbles = [0.56, 0.7, 0.82, 0.96, 1.09]
+  // Hollow plastic capsules clattering inside the glass globe
+  const tumbles = [0.56, 0.68, 0.8, 0.91, 1.03, 1.14]
   tumbles.forEach((offset, idx) => {
-    playTone(ctx, {
+    playTone(bus, {
       startOffset: offset,
-      freq: 420 + ((idx * 130) % 280),
-      endFreq: 290,
-      duration: 0.065,
+      freq: 430 + ((idx * 145) % 310),
+      endFreq: 270,
+      duration: 0.07,
       type: 'sine',
-      volume: 0.035,
+      volume: 0.11,
+    })
+    playFilteredNoise(bus, {
+      startOffset: offset,
+      duration: 0.032,
+      filterFreq: 2300,
+      q: 2.2,
+      volume: 0.06,
     })
   })
 
-  // Capsule landing softly in the dispenser chute
-  playTone(ctx, {
+  // Heavy hollow capsule landing in the metal chute
+  playTone(bus, {
     startOffset: 1.24,
-    freq: 220,
-    endFreq: 95,
+    freq: 235,
+    endFreq: 78,
+    duration: 0.16,
+    type: 'sine',
+    volume: 0.26,
+  })
+  playFilteredNoise(bus, {
+    startOffset: 1.24,
+    duration: 0.06,
+    filterFreq: 950,
+    q: 1.4,
+    volume: 0.12,
+  })
+  // Tiny celebratory sparkle ping on drop
+  playTone(bus, {
+    startOffset: 1.34,
+    freq: 1046.5,
+    duration: 0.28,
+    type: 'sine',
+    volume: 0.12,
+  })
+}
+
+/** Crisp plastic shell crack snap right as she taps the closed capsule */
+export function playCapsuleCrackSnap(): void {
+  const bus = ensureAudioBus()
+  if (!bus) return
+  playFilteredNoise(bus, {
+    duration: 0.055,
+    filterFreq: 2800,
+    q: 2.4,
+    volume: 0.2,
+  })
+  playTone(bus, {
+    freq: 540,
+    endFreq: 260,
+    duration: 0.065,
+    type: 'triangle',
+    volume: 0.14,
+  })
+}
+
+/** Hollow cork POP! + magical holiday bell bloom when the prize ticket appears */
+export function playCapsulePop(): void {
+  const bus = ensureAudioBus()
+  if (!bus) return
+
+  // Crisp cork/capsule POP
+  playTone(bus, { freq: 210, endFreq: 860, duration: 0.095, type: 'sine', volume: 0.25 })
+  playFilteredNoise(bus, { duration: 0.075, filterFreq: 2500, q: 1.5, volume: 0.15 })
+
+  // Radiant holiday bell chord bloom
+  playTone(bus, { freq: 783.99, duration: 0.36, startOffset: 0.07, type: 'sine', volume: 0.15 })
+  playTone(bus, { freq: 1046.5, duration: 0.42, startOffset: 0.14, type: 'sine', volume: 0.17 })
+  playTone(bus, { freq: 1318.5, duration: 0.52, startOffset: 0.21, type: 'sine', volume: 0.16 })
+  playTone(bus, { freq: 1567.98, duration: 0.58, startOffset: 0.28, type: 'sine', volume: 0.14 })
+  playTone(bus, { freq: 3135.96, duration: 0.3, startOffset: 0.29, type: 'triangle', volume: 0.035 })
+}
+
+/** Soft leather pouch tuck + warm resolving chord when saving to Wallet */
+export function playWalletSave(): void {
+  const bus = ensureAudioBus()
+  if (!bus) return
+  playFilteredNoise(bus, {
+    duration: 0.14,
+    filterFreq: 900,
+    endFilterFreq: 1800,
+    q: 1.2,
+    volume: 0.09,
+  })
+  playTone(bus, { freq: 523.25, duration: 0.22, startOffset: 0.04, type: 'sine', volume: 0.13 })
+  playTone(bus, { freq: 659.25, duration: 0.26, startOffset: 0.11, type: 'sine', volume: 0.14 })
+  playTone(bus, { freq: 783.99, duration: 0.36, startOffset: 0.18, type: 'sine', volume: 0.15 })
+}
+
+/** Heavy boutique cardstock "thwip" slide when peeking, fanning, or expanding Wallet passes */
+export function playCardSlide(): void {
+  const bus = ensureAudioBus()
+  if (!bus) return
+  playFilteredNoise(bus, {
+    duration: 0.11,
+    filterFreq: 1200,
+    endFilterFreq: 2600,
+    q: 1.1,
+    volume: 0.13,
+  })
+  playTone(bus, {
+    freq: 320,
+    endFreq: 490,
+    duration: 0.065,
+    type: 'sine',
+    volume: 0.075,
+  })
+}
+
+/** Subtle rising detent click while dragging the Slide-to-Redeem bar */
+export function playSliderTick(step: number): void {
+  const bus = ensureAudioBus()
+  if (!bus) return
+  const baseFreq = 520 + Math.min(4, Math.max(0, step)) * 120
+  playTone(bus, {
+    freq: baseFreq,
+    endFreq: baseFreq * 0.72,
+    duration: 0.038,
+    type: 'triangle',
+    volume: 0.11,
+    attack: 0.002,
+  })
+}
+
+/** Soft spring zip-back swoosh when releasing Slide-to-Redeem before the threshold */
+export function playSliderSnapBack(): void {
+  const bus = ensureAudioBus()
+  if (!bus) return
+  playTone(bus, {
+    freq: 460,
+    endFreq: 210,
     duration: 0.14,
     type: 'sine',
-    volume: 0.08,
+    volume: 0.11,
   })
-  playTone(ctx, {
-    startOffset: 1.32,
-    freq: 587.33,
+  playFilteredNoise(bus, {
+    duration: 0.11,
+    filterFreq: 1600,
+    endFilterFreq: 750,
+    q: 1.3,
+    volume: 0.07,
+  })
+}
+
+/** Heavy wooden rubber-stamp ker-THUNK + paper slap + celebratory triumph chime */
+export function playStampThud(): void {
+  const bus = ensureAudioBus()
+  if (!bus) return
+
+  // Weighted low-end rubber stamp body thud
+  playTone(bus, {
+    freq: 175,
+    endFreq: 42,
     duration: 0.22,
     type: 'sine',
-    volume: 0.045,
+    volume: 0.34,
+    attack: 0.003,
   })
+  playTone(bus, {
+    freq: 125,
+    endFreq: 38,
+    duration: 0.17,
+    type: 'triangle',
+    volume: 0.24,
+    attack: 0.003,
+  })
+  // Crisp paper slap transient
+  playFilteredNoise(bus, {
+    duration: 0.095,
+    filterFreq: 1050,
+    endFilterFreq: 520,
+    q: 1.0,
+    volume: 0.22,
+  })
+
+  // Warm celebratory triumph chord right after impact
+  playTone(bus, { freq: 880, duration: 0.36, startOffset: 0.15, type: 'sine', volume: 0.14 })
+  playTone(bus, { freq: 1108.73, duration: 0.4, startOffset: 0.23, type: 'sine', volume: 0.14 })
+  playTone(bus, { freq: 1318.5, duration: 0.52, startOffset: 0.31, type: 'sine', volume: 0.15 })
 }
 
-/** Tactile hollow pop + warm holiday bell triad when cracking open a capsule */
-export function playCapsulePop(): void {
-  const ctx = getAudioContext()
-  if (!ctx) return
-
-  // Cork/plastic shell pop
-  playTone(ctx, { freq: 240, endFreq: 760, duration: 0.085, type: 'sine', volume: 0.09 })
-  playFilteredNoise(ctx, { duration: 0.07, filterFreq: 2400, q: 1.4, volume: 0.05 })
-
-  // Warm bell triad sparkle
-  playTone(ctx, { freq: 783.99, duration: 0.28, startOffset: 0.07, type: 'sine', volume: 0.055 })
-  playTone(ctx, { freq: 1046.5, duration: 0.34, startOffset: 0.14, type: 'sine', volume: 0.06 })
-  playTone(ctx, { freq: 1318.5, duration: 0.44, startOffset: 0.21, type: 'sine', volume: 0.055 })
-}
-
-/** Warm tuck-in chord when saving a prize to the Holiday Wallet */
-export function playWalletSave(): void {
-  const ctx = getAudioContext()
-  if (!ctx) return
-  playTone(ctx, { freq: 523.25, duration: 0.18, type: 'sine', volume: 0.05 })
-  playTone(ctx, { freq: 659.25, duration: 0.22, startOffset: 0.07, type: 'sine', volume: 0.055 })
-  playTone(ctx, { freq: 783.99, duration: 0.3, startOffset: 0.14, type: 'sine', volume: 0.055 })
-}
-
-/** Heavy wooden rubber-stamp THUD + paper impact + subtle warm bell */
-export function playStampThud(): void {
-  const ctx = getAudioContext()
-  if (!ctx) return
-
-  // Weighted low-end rubber stamp impact
-  playTone(ctx, { freq: 155, endFreq: 46, duration: 0.18, type: 'sine', volume: 0.16 })
-  playTone(ctx, { freq: 110, endFreq: 40, duration: 0.14, type: 'triangle', volume: 0.11 })
-  playFilteredNoise(ctx, { duration: 0.085, filterFreq: 900, q: 1.1, volume: 0.085 })
-
-  // Gentle celebratory chime tail
-  playTone(ctx, { freq: 880, duration: 0.32, startOffset: 0.12, type: 'sine', volume: 0.045 })
-  playTone(ctx, { freq: 1174.66, duration: 0.38, startOffset: 0.2, type: 'sine', volume: 0.04 })
+/** Cozy 5-note holiday music-box flourish when all capsules are collected */
+export function playFinaleChime(): void {
+  const bus = ensureAudioBus()
+  if (!bus) return
+  const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5]
+  notes.forEach((freq, idx) => {
+    playTone(bus, {
+      freq,
+      duration: idx === notes.length - 1 ? 0.65 : 0.3,
+      startOffset: idx * 0.09,
+      type: 'sine',
+      volume: 0.13,
+    })
+  })
 }

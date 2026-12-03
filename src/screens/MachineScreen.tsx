@@ -1,7 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import { ArrowRight, Sparkles } from 'lucide-react'
-import { playCoinInsert, playCrankAndTumble } from '../services/soundEffects'
+import { HapticButton } from '../components/HapticButton'
+import { triggerVibration } from '../services/haptics'
+import {
+  playCoinInsert,
+  playCrankAndTumble,
+  playFinaleChime,
+} from '../services/soundEffects'
 import { useGame } from '../store/GameContext'
 import { FestiveBurst } from '../components/FestiveBurst'
 import {
@@ -31,6 +37,7 @@ export function MachineScreen() {
   const [stage, setStage] = useState<MachineAnimStage>('ready')
   const [droppedCoupon, setDroppedCoupon] = useState<CouponItem | null>(null)
   const timersRef = useRef<number[]>([])
+  const playedFinaleRef = useRef(false)
 
   const clearTimers = () => {
     for (const id of timersRef.current) {
@@ -43,6 +50,15 @@ export function MachineScreen() {
     return () => clearTimers()
   }, [])
 
+  useEffect(() => {
+    if (allCouponsCollected && stage === 'ready' && !playedFinaleRef.current) {
+      playedFinaleRef.current = true
+      playFinaleChime()
+    } else if (!allCouponsCollected) {
+      playedFinaleRef.current = false
+    }
+  }, [allCouponsCollected, stage])
+
   const schedule = (fn: () => void, ms: number) => {
     const id = window.setTimeout(fn, ms)
     timersRef.current.push(id)
@@ -54,6 +70,7 @@ export function MachineScreen() {
   const handleInsertCoins = () => {
     if (!canAffordPull || stage !== 'ready') return
     playCoinInsert()
+    triggerVibration('coinInsert')
     setStage('inserting')
     schedule(() => {
       setStage('coins-inserted')
@@ -68,11 +85,13 @@ export function MachineScreen() {
       return
     }
     playCrankAndTumble()
+    triggerVibration('crank')
     setDroppedCoupon(pulled)
     setStage('shuffling')
 
     // Tumble capsules in globe -> drop won capsule visibly into chute -> open Screen 3
     schedule(() => {
+      triggerVibration('capsuleCrack')
       setStage('dropped')
     }, 1250)
 
@@ -217,14 +236,14 @@ export function MachineScreen() {
 
         {stage === 'coins-inserted' && (
           <div className="space-y-1.5">
-            <button
-              type="button"
+            <HapticButton
               id="btn-crank-cta"
+              haptic="crank"
               onClick={handleTurnCrank}
-              className="stationery-pill w-full py-3 px-5 rounded-full bg-cranberry text-paper text-sm font-semibold hover:bg-cranberry-deep"
+              className="stationery-pill w-full py-3 px-5 rounded-full bg-cranberry text-paper text-sm font-semibold hover:bg-cranberry-deep flex items-center justify-center"
             >
               Turn the Crank!
-            </button>
+            </HapticButton>
             <p className="text-center text-[11px] text-ink-muted">
               Tap the crank handle or button to shuffle &amp; drop
             </p>
@@ -232,15 +251,15 @@ export function MachineScreen() {
         )}
 
         {stage === 'ready' && canAffordPull && (
-          <button
-            type="button"
+          <HapticButton
             id="btn-insert-coins"
+            haptic="coinInsert"
             onClick={handleInsertCoins}
             className="stationery-pill w-full py-3 px-5 rounded-full bg-evergreen text-paper text-sm font-semibold hover:bg-evergreen-deep inline-flex items-center justify-center gap-2"
           >
             <GoldCoinIcon className="w-4 h-4" />
             <span>Insert {coinsPerPull} Coins</span>
-          </button>
+          </HapticButton>
         )}
 
         {stage === 'ready' && !canAffordPull && (

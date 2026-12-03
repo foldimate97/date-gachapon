@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { AppShell } from './components/AppShell'
 import { DevToolbar } from './components/DevToolbar'
@@ -9,6 +10,7 @@ import { RedeemScreen } from './screens/RedeemScreen'
 import { RevealScreen } from './screens/RevealScreen'
 import { SignInScreen } from './screens/SignInScreen'
 import { WalletScreen } from './screens/WalletScreen'
+import { initAudioUnlockOnFirstGesture } from './services/soundEffects'
 import { GameProvider, useGame } from './store/GameContext'
 
 function renderScreen(activeScreen: ReturnType<typeof useGame>['activeScreen']) {
@@ -61,6 +63,10 @@ function ScreenRouter() {
 }
 
 export function App() {
+  useEffect(() => {
+    initAudioUnlockOnFirstGesture()
+  }, [])
+
   return (
     <GameProvider>
       <AppShell>

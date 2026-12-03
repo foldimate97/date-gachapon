@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowLeft, CheckCircle2 } from 'lucide-react'
-import { playStampThud } from '../services/soundEffects'
+import { triggerVibration } from '../services/haptics'
+import { playCardSlide, playStampThud } from '../services/soundEffects'
 import { useGame } from '../store/GameContext'
 import { FestiveBurst } from '../components/FestiveBurst'
 import { SlideToRedeemBar } from '../components/SlideToRedeemBar'
@@ -79,7 +80,11 @@ export function RedeemScreen() {
         <button
           type="button"
           id="btn-redeem-back"
-          onClick={() => setActiveScreen('wallet')}
+          onClick={() => {
+            playCardSlide()
+            triggerVibration('soft')
+            setActiveScreen('wallet')
+          }}
           className="inline-flex items-center gap-1.5 px-3 py-1.5 -ml-2 rounded-full text-sm font-semibold text-ink-muted hover:text-ink hover:bg-paper-warm transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
