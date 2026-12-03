@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowLeft, CheckCircle2 } from 'lucide-react'
 import { triggerVibration } from '../services/haptics'
-import { playCardSlide, playStampThud } from '../services/soundEffects'
+import { playSoftStamp } from '../services/soundEffects'
 import { useGame } from '../store/GameContext'
 import { FestiveBurst } from '../components/FestiveBurst'
 import { SlideToRedeemBar } from '../components/SlideToRedeemBar'
@@ -68,7 +68,7 @@ export function RedeemScreen() {
 
   const handleRedeem = () => {
     setJustRedeemed(true)
-    playStampThud()
+    playSoftStamp()
     redeemCoupon(coupon.id)
   }
 
@@ -81,7 +81,6 @@ export function RedeemScreen() {
           type="button"
           id="btn-redeem-back"
           onClick={() => {
-            playCardSlide()
             triggerVibration('soft')
             setActiveScreen('wallet')
           }}

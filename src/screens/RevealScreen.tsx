@@ -3,11 +3,7 @@ import { motion } from 'framer-motion'
 import { Download } from 'lucide-react'
 import { HapticButton } from '../components/HapticButton'
 import { triggerVibration } from '../services/haptics'
-import {
-  playCapsuleCrackSnap,
-  playCapsulePop,
-  playWalletSave,
-} from '../services/soundEffects'
+import { playPrizeOpenChord } from '../services/soundEffects'
 import { useGame } from '../store/GameContext'
 import { FestiveBurst } from '../components/FestiveBurst'
 import { SnowflakeDot } from '../components/HolidayAccents'
@@ -57,10 +53,9 @@ export function RevealScreen() {
   const handleTapCapsule = () => {
     if (isCracking) return
     setIsCracking(true)
-    playCapsuleCrackSnap()
     crackTimerRef.current = window.setTimeout(() => {
       setIsCracking(false)
-      playCapsulePop()
+      playPrizeOpenChord()
       triggerVibration('capsulePop')
       crackPendingCapsule()
     }, 260)
@@ -191,10 +186,7 @@ export function RevealScreen() {
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.22, duration: 0.28 }}
-        onClick={() => {
-          playWalletSave()
-          savePendingCapsuleToWallet()
-        }}
+        onClick={savePendingCapsuleToWallet}
         className="stationery-pill w-full py-3.5 px-6 rounded-full bg-evergreen text-paper text-sm font-semibold inline-flex items-center justify-center gap-2 hover:bg-evergreen-deep"
       >
         <span>Save to Wallet</span>

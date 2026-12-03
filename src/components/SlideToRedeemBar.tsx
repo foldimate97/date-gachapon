@@ -7,7 +7,6 @@ import {
 } from 'framer-motion'
 import { Check, ChevronsRight } from 'lucide-react'
 import { triggerVibration } from '../services/haptics'
-import { playSliderSnapBack, playSliderTick } from '../services/soundEffects'
 
 interface SlideToRedeemBarProps {
   onRedeem: () => void
@@ -17,7 +16,7 @@ interface SlideToRedeemBarProps {
 const KNOB_SIZE = 48
 const TRACK_PADDING = 5
 const REDEEM_THRESHOLD = 0.82
-const DETENT_THRESHOLDS = [0.22, 0.45, 0.66, 0.82]
+const DETENT_THRESHOLDS = [0.25, 0.5, 0.75, 0.82]
 
 export function SlideToRedeemBar({
   onRedeem,
@@ -105,7 +104,6 @@ export function SlideToRedeemBar({
     lastDetentStepRef.current = 0
     setIsDragging(true)
     setEarlyReleaseHint(false)
-    playSliderTick(0)
     triggerVibration('sliderTick')
   }
 
@@ -123,7 +121,7 @@ export function SlideToRedeemBar({
     const ratio = maxDragX > 0 ? clamped / maxDragX : 0
     setIsNearThreshold(ratio >= REDEEM_THRESHOLD)
 
-    // Progressive tactile detent ticks as she slides across the track
+    // Silent tactile haptic detents on supported devices as she drags
     let step = 0
     for (let i = 0; i < DETENT_THRESHOLDS.length; i += 1) {
       if (ratio >= DETENT_THRESHOLDS[i]) {
@@ -132,7 +130,6 @@ export function SlideToRedeemBar({
     }
     if (step !== lastDetentStepRef.current) {
       if (step > lastDetentStepRef.current) {
-        playSliderTick(step)
         triggerVibration('sliderTick')
       }
       lastDetentStepRef.current = step
@@ -166,7 +163,6 @@ export function SlideToRedeemBar({
     })
 
     if (ratio >= 0.14) {
-      playSliderSnapBack()
       triggerVibration('soft')
     }
 

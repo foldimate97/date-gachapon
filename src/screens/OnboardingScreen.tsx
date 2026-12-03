@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, type PanInfo } from 'framer-motion'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { HapticButton } from '../components/HapticButton'
-import { playEnvelopeOpen, playPageFlip } from '../services/soundEffects'
+import { playEnvelopeOpen } from '../services/soundEffects'
 import { useGame } from '../store/GameContext'
 import {
   CapsuleEmblem,
@@ -115,9 +115,6 @@ export function OnboardingScreen() {
 
   const goToSlide = (targetIdx: number) => {
     const clamped = Math.max(0, Math.min(slides.length - 1, targetIdx))
-    if (clamped !== slideIndex) {
-      playPageFlip()
-    }
     setDirection(clamped >= slideIndex ? 1 : -1)
     setSlideIndex(clamped)
   }

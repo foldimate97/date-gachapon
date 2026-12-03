@@ -3,12 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowRight, Check } from 'lucide-react'
 import { HapticButton } from '../components/HapticButton'
 import { triggerVibration } from '../services/haptics'
-import {
-  playCoinChime,
-  playCoinsFullFanfare,
-  playSoftTap,
-  playWrongQuip,
-} from '../services/soundEffects'
+import { playRightAnswerChime } from '../services/soundEffects'
 import { useGame, type QuizAnswerResult } from '../store/GameContext'
 import { GoldCoinIcon, HollySprig } from '../components/HolidayAccents'
 import { QuizSceneIllustration } from '../components/illustrations/QuizIllustrations'
@@ -52,20 +47,16 @@ export function QuizScreen() {
     const result = answerQuiz(currentQuiz.id, optionId)
     setFeedback(result)
     if (!result.correct) {
-      playWrongQuip()
       triggerVibration('wrong')
       setShakeAttempt((n) => n + 1)
     } else {
-      playCoinChime()
-      triggerVibration('coin')
-      if (
+      const reachedPullThreshold =
         !allCouponsCollected &&
         result.earnedCoins > 0 &&
         coinsBefore < content.settings.coinsPerPull &&
         coinsBefore + result.earnedCoins >= content.settings.coinsPerPull
-      ) {
-        playCoinsFullFanfare()
-      }
+      playRightAnswerChime(reachedPullThreshold)
+      triggerVibration('coin')
     }
   }
 
@@ -236,7 +227,6 @@ export function QuizScreen() {
                     id="btn-quiz-to-machine"
                     haptic="tap"
                     onClick={() => {
-                      playSoftTap()
                       advanceToNextQuiz()
                       setActiveScreen('machine')
                     }}
@@ -251,10 +241,7 @@ export function QuizScreen() {
                   <HapticButton
                     id="btn-next-quiz"
                     haptic="tap"
-                    onClick={() => {
-                      playSoftTap()
-                      advanceToNextQuiz()
-                    }}
+                    onClick={advanceToNextQuiz}
                     className="stationery-pill flex-1 py-2.5 px-4 rounded-full bg-evergreen text-paper text-xs font-semibold inline-flex items-center justify-center gap-1.5 hover:bg-evergreen-deep"
                   >
                     <span>Next Memory</span>

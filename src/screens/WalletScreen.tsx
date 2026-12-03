@@ -3,7 +3,6 @@ import { motion, type PanInfo } from 'framer-motion'
 import { ArrowRight, Layers, LayoutList } from 'lucide-react'
 import { HapticButton } from '../components/HapticButton'
 import { triggerVibration } from '../services/haptics'
-import { playCardSlide, playSoftTap } from '../services/soundEffects'
 import { useGame } from '../store/GameContext'
 import { HollySprig, SnowflakeDot } from '../components/HolidayAccents'
 import { WalletPassCard } from '../components/WalletPassCard'
@@ -41,12 +40,10 @@ export function WalletScreen() {
     if (unlocked.length < 2) return
     // Matches the sketch's "slide down to browse!" gesture
     if (info.offset.y > 42 && isStackedMode) {
-      playCardSlide()
       triggerVibration('soft')
       setIsStackedMode(false)
       setFocusedCouponId(null)
     } else if (info.offset.y < -42 && !isStackedMode) {
-      playCardSlide()
       triggerVibration('soft')
       setIsStackedMode(true)
     }
@@ -76,7 +73,6 @@ export function WalletScreen() {
                 id="btn-wallet-layout-toggle"
                 haptic="soft"
                 onClick={() => {
-                  playCardSlide()
                   setIsStackedMode((prev) => !prev)
                   setFocusedCouponId(null)
                 }}
@@ -130,10 +126,7 @@ export function WalletScreen() {
             <HapticButton
               id="btn-empty-wallet-to-quiz"
               haptic="tap"
-              onClick={() => {
-                playSoftTap()
-                setActiveScreen('quiz')
-              }}
+              onClick={() => setActiveScreen('quiz')}
               className="stationery-pill w-full py-3 px-5 rounded-full bg-evergreen text-paper text-sm font-semibold inline-flex items-center justify-center gap-2 hover:bg-evergreen-deep"
             >
               <span>Earn Your First Coin</span>
@@ -172,14 +165,12 @@ export function WalletScreen() {
                   isStackedMode={isStackedMode}
                   totalCount={unlocked.length}
                   onSelect={() => {
-                    playCardSlide()
                     triggerVibration('soft')
                     setFocusedCouponId((prev) =>
                       prev === coupon.id ? null : coupon.id,
                     )
                   }}
                   onOpenVoucher={() => {
-                    playCardSlide()
                     triggerVibration('tap')
                     openRedeemCoupon(coupon.id)
                   }}

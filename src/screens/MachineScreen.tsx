@@ -3,11 +3,7 @@ import { motion } from 'framer-motion'
 import { ArrowRight, Sparkles } from 'lucide-react'
 import { HapticButton } from '../components/HapticButton'
 import { triggerVibration } from '../services/haptics'
-import {
-  playCoinInsert,
-  playCrankAndTumble,
-  playFinaleChime,
-} from '../services/soundEffects'
+import { playMachineRoll } from '../services/soundEffects'
 import { useGame } from '../store/GameContext'
 import { FestiveBurst } from '../components/FestiveBurst'
 import {
@@ -37,7 +33,6 @@ export function MachineScreen() {
   const [stage, setStage] = useState<MachineAnimStage>('ready')
   const [droppedCoupon, setDroppedCoupon] = useState<CouponItem | null>(null)
   const timersRef = useRef<number[]>([])
-  const playedFinaleRef = useRef(false)
 
   const clearTimers = () => {
     for (const id of timersRef.current) {
@@ -50,15 +45,6 @@ export function MachineScreen() {
     return () => clearTimers()
   }, [])
 
-  useEffect(() => {
-    if (allCouponsCollected && stage === 'ready' && !playedFinaleRef.current) {
-      playedFinaleRef.current = true
-      playFinaleChime()
-    } else if (!allCouponsCollected) {
-      playedFinaleRef.current = false
-    }
-  }, [allCouponsCollected, stage])
-
   const schedule = (fn: () => void, ms: number) => {
     const id = window.setTimeout(fn, ms)
     timersRef.current.push(id)
@@ -69,7 +55,6 @@ export function MachineScreen() {
 
   const handleInsertCoins = () => {
     if (!canAffordPull || stage !== 'ready') return
-    playCoinInsert()
     triggerVibration('coinInsert')
     setStage('inserting')
     schedule(() => {
@@ -84,7 +69,7 @@ export function MachineScreen() {
       setStage('ready')
       return
     }
-    playCrankAndTumble()
+    playMachineRoll()
     triggerVibration('crank')
     setDroppedCoupon(pulled)
     setStage('shuffling')
