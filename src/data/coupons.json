@@ -218,6 +218,45 @@
       },
       "defaultWrongQuip": "Nope, try again!",
       "correctNote": "Tickets booked the second Ohtani's in town!"
+    },
+    {
+      "id": "q-long-beach-photo",
+      "question": "Where was this picture taken?",
+      "subtitle": "Photo Memory",
+      "image": "photos/long-beach.jpg",
+      "imagePosition": "50% 28%",
+      "illustration": "winter-couple",
+      "options": [
+        { "id": "a", "label": "Why was I rolling my eyes, what did you do?", "emoji": "🙄", "tone": "gold" },
+        { "id": "b", "label": "Long Beach Baby!!!", "emoji": "🏖️", "tone": "sage" },
+        { "id": "c", "label": "All I remember is the sweatiness", "emoji": "😅", "tone": "blush" }
+      ],
+      "correctOptionId": "b",
+      "wrongQuips": {
+        "a": "Haha innocent until proven guilty—where were we though?!",
+        "c": "Fair, it was SO hot—now name the spot!"
+      },
+      "defaultWrongQuip": "Look closer at the photo and try again!",
+      "correctNote": "Long Beach Baby!!! Worth every drop of sweat."
+    },
+    {
+      "id": "q-mates-bagel",
+      "question": "What is Mate’s favorite bagel?",
+      "subtitle": "Bagel Trivia",
+      "image": null,
+      "illustration": "bagel-shop",
+      "options": [
+        { "id": "a", "label": "Lox Bagel", "emoji": "🐟", "tone": "gold" },
+        { "id": "b", "label": "That rainbow bagel", "emoji": "🌈", "tone": "sage" },
+        { "id": "c", "label": "The one I get to eat with my babe", "emoji": "💛", "tone": "blush" }
+      ],
+      "correctOptionId": "c",
+      "wrongQuips": {
+        "a": "Delicious, yes—still not my #1 favorite though!",
+        "b": "Cute colors, wrong answer—think sweeter!"
+      },
+      "defaultWrongQuip": "Not quite—try the sweetest option!",
+      "correctNote": "Smooth, right? Every bagel’s better with you."
     }
   ],
   "coupons": [

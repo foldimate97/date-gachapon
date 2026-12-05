@@ -652,6 +652,79 @@ function CozyHomeScene() {
   )
 }
 
+/**
+ * Q10: "What is Mate's favorite bagel?"
+ * Cozy morning NYC bagel shop counter with warm bakery sign, toasted bagel halves with cream cheese, & floating heart.
+ */
+function BagelShopScene() {
+  return (
+    <svg viewBox="0 0 300 170" preserveAspectRatio="xMidYMid slice" className="w-full h-full" fill="none" aria-hidden="true">
+      {/* Warm morning bakery wall */}
+      <rect width="300" height="170" fill="#F5EEE2" />
+
+      {/* Classic striped bagel shop awning along top */}
+      <rect width="300" height="24" fill="#B44B48" />
+      {[16, 56, 96, 136, 176, 216, 256].map((x) => (
+        <rect key={x} x={x} y="0" width="20" height="24" fill="#FAF6EF" opacity="0.92" />
+      ))}
+      <line x1="0" y1="24" x2="300" y2="24" stroke="#2E2A27" strokeWidth="1.5" />
+
+      {/* Hanging bakery sign */}
+      <rect x="108" y="34" width="84" height="20" rx="5" fill="#FAF6EF" stroke="#2E2A27" strokeWidth="1.5" />
+      <text x="150" y="47.5" textAnchor="middle" fill="#2E2A27" fontSize="9.5" fontWeight="800" letterSpacing="1.4">BAGEL SHOP</text>
+
+      {/* Wooden bakery counter */}
+      <rect y="110" width="300" height="60" fill="#E3D0B6" />
+      <line x1="0" y1="110" x2="300" y2="110" stroke="#2E2A27" strokeWidth="1.5" strokeOpacity="0.45" />
+
+      {/* Left cozy paper coffee cup */}
+      <g>
+        <path d="M48 76C46 70 50 66 48 61" stroke="#C9A45C" strokeWidth="1.5" strokeLinecap="round" />
+        <path d="M36 86H64L60 128H40L36 86Z" fill="#FAF6EF" stroke="#2E2A27" strokeWidth="1.5" strokeLinejoin="round" />
+        <path d="M37.5 101H62.5L61 116H39L37.5 101Z" fill="#5E7A65" stroke="#2E2A27" strokeWidth="1.2" />
+        <rect x="33" y="81" width="34" height="6" rx="2.5" fill="#EBD8AE" stroke="#2E2A27" strokeWidth="1.4" />
+      </g>
+
+      {/* Right small paper bag of fresh bagels */}
+      <g>
+        <path d="M234 74L242 66L249 74L256 66L264 74V128H234V74Z" fill="#D5B28B" stroke="#2E2A27" strokeWidth="1.5" strokeLinejoin="round" />
+        <circle cx="249" cy="102" r="8" fill="#FAF6EF" stroke="#2E2A27" strokeWidth="1.2" />
+        <circle cx="249" cy="102" r="3" fill="#B44B48" />
+      </g>
+
+      {/* Center porcelain plate with a warm golden toasted bagel + creamy schmear + little heart */}
+      <g>
+        {/* Warm aroma wisps & floating cranberry heart */}
+        <path d="M130 78C127 71 133 67 130 61" stroke="#C9A45C" strokeWidth="1.6" strokeLinecap="round" />
+        <path d="M170 78C167 71 173 67 170 61" stroke="#C9A45C" strokeWidth="1.6" strokeLinecap="round" />
+        <path
+          d="M150 77C150 77 143 72.5 143 68.5C143 66.3 144.8 64.6 146.9 64.6C148.2 64.6 149.4 65.4 150 66.5C150.6 65.4 151.8 64.6 153.1 64.6C155.2 64.6 157 66.3 157 68.5C157 72.5 150 77 150 77Z"
+          fill="#B44B48"
+        />
+
+        {/* Plate */}
+        <ellipse cx="150" cy="138" rx="60" ry="15" fill="#FAF6EF" stroke="#2E2A27" strokeWidth="1.6" />
+        <ellipse cx="150" cy="137" rx="46" ry="9.5" fill="#EFE6D8" stroke="#2E2A27" strokeWidth="1.1" strokeOpacity="0.35" />
+
+        {/* Back bagel half (warm golden crust) */}
+        <ellipse cx="136" cy="116" rx="28" ry="20" fill="#D49A57" stroke="#2E2A27" strokeWidth="1.7" />
+        <ellipse cx="136" cy="116" rx="9" ry="6" fill="#F5EEE2" stroke="#2E2A27" strokeWidth="1.4" />
+        {/* Sesame & poppy seeds */}
+        <g fill="#FAF6EF">
+          <ellipse cx="122" cy="107" rx="2.2" ry="1.1" transform="rotate(-20 122 107)" />
+          <ellipse cx="138" cy="102" rx="2.2" ry="1.1" transform="rotate(10 138 102)" />
+          <ellipse cx="151" cy="108" rx="2.2" ry="1.1" transform="rotate(24 151 108)" />
+        </g>
+
+        {/* Front bagel half with thick cream cheese schmear */}
+        <ellipse cx="162" cy="124" rx="29" ry="19" fill="#C98D49" stroke="#2E2A27" strokeWidth="1.7" />
+        <ellipse cx="162" cy="121" rx="25" ry="14.5" fill="#FFFDF7" stroke="#2E2A27" strokeWidth="1.3" />
+        <ellipse cx="162" cy="121" rx="7.5" ry="4.5" fill="#D49A57" stroke="#2E2A27" strokeWidth="1.3" />
+      </g>
+    </svg>
+  )
+}
+
 export function QuizSceneIllustration({ type }: { type: QuizIllustration }) {
   switch (type) {
     case 'first-date-table':
@@ -670,6 +743,8 @@ export function QuizSceneIllustration({ type }: { type: QuizIllustration }) {
       return <BarFootballScene />
     case 'baseball-stadium':
       return <BaseballStadiumScene />
+    case 'bagel-shop':
+      return <BagelShopScene />
     case 'winter-couple':
       return <WinterCoupleScene />
     case 'coffee-mugs':

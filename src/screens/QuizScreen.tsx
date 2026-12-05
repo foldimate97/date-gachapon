@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowRight, Check } from 'lucide-react'
+import { ArrowRight, Check, Maximize2, X } from 'lucide-react'
 import { playRightAnswerChime } from '../services/soundEffects'
 import { useGame, type QuizAnswerResult } from '../store/GameContext'
 import { GoldCoinIcon, HollySprig } from '../components/HolidayAccents'
@@ -32,24 +32,27 @@ export function QuizScreen() {
   const [feedback, setFeedback] = useState<QuizAnswerResult | null>(null)
   const [shakeAttempt, setShakeAttempt] = useState(0)
   const [activeAlertModal, setActiveAlertModal] = useState<QuizWrongAlert | null>(null)
+  const [isPhotoZoomed, setIsPhotoZoomed] = useState(false)
 
   useEffect(() => {
     setSelectedOptionId(null)
     setFeedback(null)
     setShakeAttempt(0)
     setActiveAlertModal(null)
+    setIsPhotoZoomed(false)
   }, [currentQuiz.id])
 
   useEffect(() => {
-    if (!activeAlertModal) return
+    if (!activeAlertModal && !isPhotoZoomed) return
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setActiveAlertModal(null)
+        setIsPhotoZoomed(false)
       }
     }
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [activeAlertModal])
+  }, [activeAlertModal, isPhotoZoomed])
 
   const handleSelectOption = (optionId: string) => {
     if (feedback?.correct) return
@@ -79,6 +82,51 @@ export function QuizScreen() {
 
   return (
     <div className="flex-1 min-h-0 flex flex-col justify-between gap-2 -my-1.5 relative">
+      {/* Full-screen Polaroid Lightbox when she taps a real photo question */}
+      <AnimatePresence>
+        {isPhotoZoomed && imageSrc && (
+          <motion.div
+            id="quiz-photo-lightbox"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Full size memory photo"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18 }}
+            onClick={() => setIsPhotoZoomed(false)}
+            className="fixed inset-0 z-50 flex flex-col items-center justify-center p-5 bg-ink/75 backdrop-blur-xs"
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.92 }}
+              transition={{ duration: 0.22 }}
+              onClick={(e) => e.stopPropagation()}
+              className="relative w-full max-w-[356px] rounded-3xl bg-paper p-3 pb-4 shadow-2xl border border-ink/20"
+            >
+              <button
+                type="button"
+                id="btn-close-photo-lightbox"
+                onClick={() => setIsPhotoZoomed(false)}
+                aria-label="Close photo"
+                className="absolute -top-3 -right-3 w-9 h-9 rounded-full bg-paper text-ink border border-ink/20 shadow-md flex items-center justify-center hover:bg-paper-warm"
+              >
+                <X className="w-4 h-4" />
+              </button>
+              <img
+                src={imageSrc}
+                alt={currentQuiz.question}
+                className="w-full max-h-[72dvh] rounded-2xl object-contain bg-paper-warm"
+              />
+              <p className="text-center text-xs text-ink-muted mt-2.5">
+                Tap outside or close to answer
+              </p>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* Dramatic center-screen reaction overlay (big red box or giant centered emoji) */}
       <AnimatePresence>
         {activeAlertModal && (
@@ -217,11 +265,24 @@ export function QuizScreen() {
             <div className="stationery-card rounded-2xl p-1.5 pb-2">
               <div className="relative h-[126px] rounded-xl bg-paper-warm border border-ink/15 overflow-hidden">
                 {imageSrc ? (
-                  <img
-                    src={imageSrc}
-                    alt={currentQuiz.question}
-                    className="w-full h-full object-cover"
-                  />
+                  <button
+                    type="button"
+                    id="btn-zoom-quiz-photo"
+                    onClick={() => setIsPhotoZoomed(true)}
+                    aria-label="Tap to view full photo"
+                    className="relative w-full h-full block focus:outline-none focus-visible:ring-2 focus-visible:ring-cranberry"
+                  >
+                    <img
+                      src={imageSrc}
+                      alt={currentQuiz.question}
+                      style={{ objectPosition: currentQuiz.imagePosition ?? '50% 50%' }}
+                      className="w-full h-full object-cover"
+                    />
+                    <span className="absolute bottom-1.5 right-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-ink/70 text-paper text-[9.5px] font-semibold backdrop-blur-[2px]">
+                      <Maximize2 className="w-2.5 h-2.5" />
+                      <span>Tap</span>
+                    </span>
+                  </button>
                 ) : (
                   <QuizSceneIllustration type={currentQuiz.illustration} />
                 )}

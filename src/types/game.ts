@@ -24,6 +24,7 @@ export type QuizIllustration =
   | 'cinema-date'
   | 'bar-football'
   | 'baseball-stadium'
+  | 'bagel-shop'
   | 'winter-couple'
   | 'coffee-mugs'
   | 'snowy-walk'
@@ -82,6 +83,8 @@ export interface QuizItem {
   subtitle?: string
   /** Optional relative path inside public/, e.g. "photos/first-date.jpg" */
   image: string | null
+  /** Optional CSS object-position for real photos inside the Polaroid card (e.g. "50% 28%") */
+  imagePosition?: string
   illustration: QuizIllustration
   options: QuizOption[]
   correctOptionId: string
