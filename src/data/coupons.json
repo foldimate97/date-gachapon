@@ -9,7 +9,7 @@
   },
   "settings": {
     "coinsPerCorrectAnswer": 1,
-    "coinsPerPull": 2,
+    "coinsPerPull": 3,
     "shuffleCoupons": false,
     "defaultValidity": "VALID ONCE · NO EXPIRATION"
   },
