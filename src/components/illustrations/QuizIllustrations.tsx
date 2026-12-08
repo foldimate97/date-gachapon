@@ -725,6 +725,140 @@ function BagelShopScene() {
   )
 }
 
+/**
+ * Q11: "Who is more likely to say 'I'm not thirsty' then drink half of the drink?"
+ * Tall iced drink cup already half-empty with a striped straw & guilty little sparkles on a cozy cafe table.
+ */
+function SharedDrinkScene() {
+  return (
+    <svg viewBox="0 0 300 170" preserveAspectRatio="xMidYMid slice" className="w-full h-full" fill="none" aria-hidden="true">
+      {/* Warm cream cafe wall */}
+      <rect width="300" height="170" fill="#F4EDE1" />
+      {/* Wooden cafe table */}
+      <rect y="118" width="300" height="52" fill="#E4D2BA" />
+      <line x1="0" y1="118" x2="300" y2="118" stroke="#2E2A27" strokeWidth="1.5" strokeOpacity="0.4" />
+
+      {/* Guilty speech bubble on left: "Not thirsty!" */}
+      <g>
+        <rect x="26" y="34" width="84" height="30" rx="12" fill="#FAF6EF" stroke="#2E2A27" strokeWidth="1.5" />
+        <path d="M98 62L110 68L104 54Z" fill="#FAF6EF" stroke="#2E2A27" strokeWidth="1.4" strokeLinejoin="round" />
+        <path d="M95 55L105 55L102 62L95 62Z" fill="#FAF6EF" />
+        <text x="68" y="52.5" textAnchor="middle" fill="#2E2A27" fontSize="9.5" fontWeight="700">"Not thirsty!"</text>
+      </g>
+
+      {/* Playful 50% level marker on right */}
+      <g>
+        <line x1="184" y1="104" x2="210" y2="104" stroke="#B44B48" strokeWidth="1.6" strokeDasharray="3 3" />
+        <rect x="212" y="94" width="46" height="20" rx="8" fill="#E9C2BE" stroke="#B44B48" strokeWidth="1.3" />
+        <text x="235" y="107" textAnchor="middle" fill="#7D2421" fontSize="9.5" fontWeight="800">50% left</text>
+      </g>
+
+      {/* Center tall iced drink cup — clearly half gone! */}
+      <g>
+        {/* Coaster */}
+        <ellipse cx="150" cy="144" rx="40" ry="9" fill="#FAF6EF" stroke="#2E2A27" strokeWidth="1.4" />
+        {/* Striped boba/iced straw */}
+        <path d="M156 58L166 20L180 23" stroke="#B44B48" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M156 58L166 20L180 23" stroke="#FAF6EF" strokeWidth="4.5" strokeDasharray="4 5" strokeLinecap="round" strokeLinejoin="round" />
+        {/* Clear cup silhouette */}
+        <path
+          d="M122 58H178L170 142H130L122 58Z"
+          fill="#FAF6EF"
+          fillOpacity="0.88"
+          stroke="#2E2A27"
+          strokeWidth="1.8"
+          strokeLinejoin="round"
+        />
+        {/* Remaining half of the drink */}
+        <path d="M126 104H174L169 140H131L126 104Z" fill="#D5A874" />
+        <ellipse cx="150" cy="104" rx="24" ry="4" fill="#E5C093" stroke="#2E2A27" strokeWidth="1.1" strokeOpacity="0.45" />
+        {/* Floating ice cubes at the halfway line */}
+        <rect x="135" y="98" width="11" height="10" rx="2" fill="#FAF6EF" fillOpacity="0.9" stroke="#2E2A27" strokeWidth="1.1" transform="rotate(-10 135 98)" />
+        <rect x="154" y="99" width="11" height="10" rx="2" fill="#FAF6EF" fillOpacity="0.9" stroke="#2E2A27" strokeWidth="1.1" transform="rotate(12 154 99)" />
+        {/* Condensation droplets on empty upper half */}
+        <circle cx="133" cy="76" r="1.8" fill="#9DB5C2" opacity="0.8" />
+        <circle cx="164" cy="82" r="2" fill="#9DB5C2" opacity="0.8" />
+        <circle cx="144" cy="85" r="1.5" fill="#9DB5C2" opacity="0.7" />
+        {/* Dome lid */}
+        <path d="M119 58C122 43 134 36 150 36C166 36 178 43 181 58H119Z" fill="#FAF6EF" fillOpacity="0.72" stroke="#2E2A27" strokeWidth="1.6" />
+      </g>
+    </svg>
+  )
+}
+
+/**
+ * Q12 (Always Last): "Before you unlock the final present, do you promise to keep bothering me...? 🥺"
+ * Glowing gold-wrapped final Christmas gift box tied with a cranberry satin bow & twinkling holiday sparkles.
+ */
+function FinalGiftPromiseScene() {
+  return (
+    <svg viewBox="0 0 300 170" preserveAspectRatio="xMidYMid slice" className="w-full h-full" fill="none" aria-hidden="true">
+      {/* Warm festive dusk cream background */}
+      <rect width="300" height="170" fill="#F6EFE3" />
+      {/* Radiant champagne-gold halo behind the final gift */}
+      <circle cx="150" cy="96" r="64" fill="#EBD8AE" opacity="0.52" />
+      <circle cx="150" cy="96" r="44" fill="#FFF7DC" opacity="0.7" />
+
+      {/* Ground shadow */}
+      <ellipse cx="150" cy="148" rx="54" ry="9" fill="#2E2A27" opacity="0.12" />
+
+      {/* Twinkling stars & floating hearts around the final present */}
+      <g fill="#C9A45C">
+        <path d="M74 44L76 50L82 52L76 54L74 60L72 54L66 52L72 50L74 44Z" />
+        <path d="M228 40L230 46L236 48L230 50L228 56L226 50L220 48L226 46L228 40Z" />
+        <circle cx="54" cy="92" r="2.6" />
+        <circle cx="246" cy="94" r="2.6" />
+      </g>
+      {/* Tiny cranberry hearts */}
+      <path
+        d="M92 78C92 78 86 74 86 70.5C86 68.5 87.6 67 89.4 67C90.5 67 91.5 67.6 92 68.6C92.5 67.6 93.5 67 94.6 67C96.4 67 98 68.5 98 70.5C98 74 92 78 92 78Z"
+        fill="#B44B48"
+      />
+      <path
+        d="M210 76C210 76 204 72 204 68.5C204 66.5 205.6 65 207.4 65C208.5 65 209.5 65.6 210 66.6C210.5 65.6 211.5 65 212.6 65C214.4 65 216 66.5 216 68.5C216 72 210 76 210 76Z"
+        fill="#B44B48"
+      />
+
+      {/* Grand gold-wrapped gift box */}
+      <g>
+        {/* Box body */}
+        <rect x="108" y="78" width="84" height="66" rx="7" fill="#DEC077" stroke="#2E2A27" strokeWidth="1.9" />
+        {/* Box lid */}
+        <rect x="102" y="64" width="96" height="18" rx="5" fill="#EBD8AE" stroke="#2E2A27" strokeWidth="1.9" />
+        {/* Vertical cranberry satin ribbon */}
+        <rect x="142" y="64" width="16" height="80" fill="#B44B48" stroke="#2E2A27" strokeWidth="1.6" />
+        {/* Horizontal ribbon band */}
+        <rect x="108" y="104" width="84" height="12" fill="#B44B48" stroke="#2E2A27" strokeWidth="1.4" />
+        {/* Center knot overlap */}
+        <rect x="142" y="104" width="16" height="12" fill="#9E3E3B" />
+
+        {/* Big plush satin ribbon bow on top */}
+        <path
+          d="M150 62C136 44 114 42 114 54C114 64 134 66 150 62Z"
+          fill="#B44B48"
+          stroke="#2E2A27"
+          strokeWidth="1.7"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M150 62C164 44 186 42 186 54C186 64 166 66 150 62Z"
+          fill="#B44B48"
+          stroke="#2E2A27"
+          strokeWidth="1.7"
+          strokeLinejoin="round"
+        />
+        <circle cx="150" cy="61" r="6" fill="#C95A56" stroke="#2E2A27" strokeWidth="1.7" />
+      </g>
+
+      {/* Subtle evergreen holly sprigs tucked on corners of box */}
+      <g>
+        <ellipse cx="134" cy="64" rx="6" ry="3" transform="rotate(-25 134 64)" fill="#5E7A65" stroke="#2E2A27" strokeWidth="1.1" />
+        <ellipse cx="166" cy="64" rx="6" ry="3" transform="rotate(25 166 64)" fill="#5E7A65" stroke="#2E2A27" strokeWidth="1.1" />
+      </g>
+    </svg>
+  )
+}
+
 export function QuizSceneIllustration({ type }: { type: QuizIllustration }) {
   switch (type) {
     case 'first-date-table':
@@ -745,6 +879,10 @@ export function QuizSceneIllustration({ type }: { type: QuizIllustration }) {
       return <BaseballStadiumScene />
     case 'bagel-shop':
       return <BagelShopScene />
+    case 'shared-drink':
+      return <SharedDrinkScene />
+    case 'final-gift-promise':
+      return <FinalGiftPromiseScene />
     case 'winter-couple':
       return <WinterCoupleScene />
     case 'coffee-mugs':

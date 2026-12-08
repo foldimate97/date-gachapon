@@ -25,6 +25,8 @@ export type QuizIllustration =
   | 'bar-football'
   | 'baseball-stadium'
   | 'bagel-shop'
+  | 'shared-drink'
+  | 'final-gift-promise'
   | 'winter-couple'
   | 'coffee-mugs'
   | 'snowy-walk'
@@ -90,6 +92,8 @@ export interface QuizItem {
   correctOptionId: string
   /** When true, every option counts as correct and awards coins */
   allOptionsCorrect?: boolean
+  /** When true, this question is always held back until all other questions are answered */
+  alwaysLast?: boolean
   wrongQuips?: Partial<Record<string, string>>
   /** Optional dramatic center-screen modal/emoji reaction for specific wrong option IDs */
   wrongAlerts?: Partial<Record<string, QuizWrongAlert>>

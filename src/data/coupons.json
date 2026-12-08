@@ -257,6 +257,59 @@
       },
       "defaultWrongQuip": "Not quite—try the sweetest option!",
       "correctNote": "Smooth, right? Every bagel’s better with you."
+    },
+    {
+      "id": "q-not-thirsty",
+      "question": "Who is more likely to say 'I'm not thirsty' then drink half of the drink?",
+      "subtitle": "Drink Thief Check",
+      "image": null,
+      "illustration": "shared-drink",
+      "options": [
+        { "id": "a", "label": "Mate", "tone": "gold" },
+        { "id": "b", "label": "Mate", "tone": "sage" },
+        { "id": "c", "label": "I have no idea, there is no such person here", "emoji": "😌", "tone": "blush" }
+      ],
+      "correctOptionId": "c",
+      "wrongQuips": {
+        "a": "Surely he would never... 😇",
+        "b": "Surely he would never... 😇"
+      },
+      "wrongAlerts": {
+        "a": {
+          "variant": "red-box",
+          "title": "Surely he would never... 😇",
+          "dismissLabel": "Mmmhmm, sure... try again"
+        },
+        "b": {
+          "variant": "red-box",
+          "title": "Surely he would never... 😇",
+          "dismissLabel": "Mmmhmm, sure... try again"
+        }
+      },
+      "defaultWrongQuip": "Surely he would never... 😇",
+      "correctNote": "Completely innocent. Case closed."
+    },
+    {
+      "id": "q-final-promise",
+      "question": "Before you unlock the final present, do you promise to keep bothering me...? 🥺",
+      "subtitle": "Final Memory",
+      "image": null,
+      "illustration": "final-gift-promise",
+      "options": [
+        { "id": "a", "label": "I'll think about it...", "tone": "gold" },
+        { "id": "b", "label": "If you don't piss me off", "tone": "sage" },
+        { "id": "c", "label": "Sure...🙄", "tone": "blush" }
+      ],
+      "correctOptionId": "c",
+      "allOptionsCorrect": true,
+      "alwaysLast": true,
+      "defaultWrongQuip": "Every answer unlocks the final present!",
+      "correctNote": "Final coin earned—go unlock your grand prize! 💛",
+      "correctNotes": {
+        "a": "I'll take that as a yes—final coin earned, go open your grand prize! 💛",
+        "b": "No promises on that part, hehe—final coin earned, go open your grand prize! 💛",
+        "c": "Love the enthusiasm—final coin earned, go open your grand prize! 💛"
+      }
     }
   ],
   "coupons": [

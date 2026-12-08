@@ -160,11 +160,20 @@ export function GameProvider({ children }: { children: ReactNode }) {
     setAuthStatus('signed-in')
     setAuthError(null)
 
-    // Pick first unanswered quiz index
-    const firstUnansweredIdx = gameContent.quizzes.findIndex(
-      (quiz) => !loaded.answeredQuizIds.includes(quiz.id),
+    // Pick first unanswered non-alwaysLast quiz first; only show alwaysLast once all others are done
+    const firstRegularUnansweredIdx = gameContent.quizzes.findIndex(
+      (quiz) => !quiz.alwaysLast && !loaded.answeredQuizIds.includes(quiz.id),
     )
-    setQuizCursor(firstUnansweredIdx >= 0 ? firstUnansweredIdx : 0)
+    const firstFinalUnansweredIdx = gameContent.quizzes.findIndex(
+      (quiz) => quiz.alwaysLast && !loaded.answeredQuizIds.includes(quiz.id),
+    )
+    const initialIdx =
+      firstRegularUnansweredIdx >= 0
+        ? firstRegularUnansweredIdx
+        : firstFinalUnansweredIdx >= 0
+          ? firstFinalUnansweredIdx
+          : 0
+    setQuizCursor(initialIdx)
 
     // Land the user cleanly on the right screen
     if (!loaded.hasSeenOnboarding) {
@@ -386,10 +395,21 @@ export function GameProvider({ children }: { children: ReactNode }) {
     const total = gameContent.quizzes.length
     const answered = new Set(progressRef.current.answeredQuizIds)
 
-    // Prefer the next unanswered quiz if any remain
+    // 1. Prefer the next unanswered regular (non-alwaysLast) quiz first
     for (let offset = 1; offset <= total; offset += 1) {
       const idx = (currentQuizIndex + offset) % total
-      if (!answered.has(gameContent.quizzes[idx].id)) {
+      const candidate = gameContent.quizzes[idx]
+      if (!candidate.alwaysLast && !answered.has(candidate.id)) {
+        setQuizCursor(idx)
+        return
+      }
+    }
+
+    // 2. Once every other question is answered, reveal the alwaysLast final question
+    for (let offset = 1; offset <= total; offset += 1) {
+      const idx = (currentQuizIndex + offset) % total
+      const candidate = gameContent.quizzes[idx]
+      if (candidate.alwaysLast && !answered.has(candidate.id)) {
         setQuizCursor(idx)
         return
       }
