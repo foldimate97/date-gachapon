@@ -21,22 +21,22 @@
       {
         "id": "welcome",
         "eyebrow": "MERRY CHRISTMAS",
-        "title": "Welcome to Your Date Gachapon",
-        "body": "A tiny holiday capsule machine filled with real-life dates, cozy treats, and surprises made just for us.",
+        "title": "Plot Twist...",
+        "body": "Huh, you really thought I bought something on Amazon? Oh boy, you are in for a surprise.",
         "illustration": "gift-tag"
       },
       {
         "id": "how-to-play",
-        "eyebrow": "HOW IT WORKS",
-        "title": "Answer, Crank & Crack Open",
-        "body": "Answer quick memories about us to earn coins, drop them into the machine, turn the crank, and tap to crack open your capsule.",
+        "eyebrow": "THE RULES",
+        "title": "Answer TRUTHFULLY",
+        "body": "In this mini game, you will receive questions about us that you have to answer TRUTHFULLY.",
         "illustration": "gachapon-mini"
       },
       {
         "id": "the-wallet",
-        "eyebrow": "YOUR REWARDS",
-        "title": "Save & Stamp in Real Life",
-        "body": "Every prize saves right into your Holiday Wallet. Whenever you want to use a coupon together, slide to stamp it REDEEMED.",
+        "eyebrow": "MYSTERY TREASURES",
+        "title": "Unlock Hidden Treasures",
+        "body": "Every 3 correct answers will unlock one of this year's mystery treasures, sponsored by Mate.",
         "illustration": "wallet-mini"
       }
     ]

@@ -46,8 +46,8 @@ function SlideSpotArt({ type }: { type: OnboardingIllustration }) {
           <div className="scale-75 -mb-2">
             <RibbonBowCrest />
           </div>
-          <div className="rounded-lg bg-blush/85 border border-ink/25 px-2.5 py-2 text-[9px] font-bold tracking-widest text-ink uppercase -rotate-6 shadow-xs">
-            TICKET
+          <div className="rounded-lg bg-blush/85 border border-ink/25 px-3 py-2 text-[10px] font-bold tracking-widest text-ink uppercase -rotate-6 shadow-xs">
+            ???
           </div>
         </div>
       </div>
@@ -60,7 +60,7 @@ function SlideSpotArt({ type }: { type: OnboardingIllustration }) {
         <div className="absolute inset-x-4 top-0 h-11 rounded-xl bg-gold-soft border border-ink/25 wallet-gold-stripes shadow-xs" />
         <div className="absolute inset-x-2 top-4 h-12 rounded-xl bg-evergreen-soft border border-ink/25 shadow-xs" />
         <div className="absolute inset-x-0 top-8 h-13 rounded-xl bg-cranberry text-paper border border-ink/25 flex items-center justify-center gap-1.5 text-[11px] font-semibold tracking-wider shadow-sm">
-          <span>HOLIDAY WALLET</span>
+          <span>MY TREASURES</span>
         </div>
       </div>
     </div>
