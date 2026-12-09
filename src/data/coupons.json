@@ -326,14 +326,14 @@
       "capsuleStyle": "evergreen-dots"
     },
     {
-      "id": "c-bagel",
+      "id": "c-dessert-run",
       "rarity": "basic",
-      "eyebrow": "MORNING TREAT",
-      "title": "Get a Bagel for Free",
-      "emoji": "🥯",
-      "description": "Toasted just the way you like it with your favorite schmear—breakfast is covered.",
-      "validity": "REDEEMABLE ANY MORNING",
-      "barcodeCode": "FREE-BAGEL-TREAT-02",
+      "eyebrow": "SWEET ESCAPE",
+      "title": "Dessert Run",
+      "emoji": "🍰",
+      "description": "A little adventure visiting the sweetest spots in NYC—with the sweetest person you know (me).",
+      "validity": "REDEEMABLE ANYTIME",
+      "barcodeCode": "NYC-DESSERT-RUN-02",
       "walletTheme": "blush-ribbon",
       "capsuleStyle": "frost-star"
     },
