@@ -28,6 +28,7 @@ const CHROME_HIDDEN_SCREENS = new Set<ScreenId>(['signin', 'onboarding', 'redeem
 export function AppShell({ children }: AppShellProps) {
   const {
     content,
+    allWalletCoupons,
     activeScreen,
     setActiveScreen,
     progress,
@@ -45,7 +46,7 @@ export function AppShell({ children }: AppShellProps) {
   }, [])
 
   const showChrome = !CHROME_HIDDEN_SCREENS.has(activeScreen)
-  const validCouponIds = new Set(content.coupons.map((c) => c.id))
+  const validCouponIds = new Set(allWalletCoupons.map((c) => c.id))
   const unlockedCount = progress.unlockedCoupons.filter((u) =>
     validCouponIds.has(u.couponId),
   ).length

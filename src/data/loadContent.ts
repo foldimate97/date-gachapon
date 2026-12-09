@@ -1,5 +1,33 @@
 import rawContent from './coupons.json'
-import type { GameContent } from '../types/game'
+import type { CouponItem, GameContent } from '../types/game'
+
+export function expandPrizeToWalletCoupons(prize: CouponItem): CouponItem[] {
+  if (!prize.bundle || prize.bundle.length === 0) {
+    return [prize]
+  }
+  return prize.bundle.map((item) => ({
+    ...prize,
+    id: item.id,
+    eyebrow: item.eyebrow,
+    title: item.title,
+    description: item.description ?? prize.description,
+    barcodeCode: item.barcodeCode,
+    bundle: undefined,
+  }))
+}
+
+export function isPrizeOwned(
+  prize: CouponItem,
+  ownedIds: Set<string>,
+): boolean {
+  if (prize.bundle && prize.bundle.length > 0) {
+    return (
+      ownedIds.has(prize.id) ||
+      prize.bundle.some((item) => ownedIds.has(item.id))
+    )
+  }
+  return ownedIds.has(prize.id)
+}
 
 function validateContent(data: GameContent): GameContent {
   if (!data.quizzes || data.quizzes.length === 0) {
@@ -37,6 +65,17 @@ function validateContent(data: GameContent): GameContent {
       throw new Error(`Duplicate coupon id "${coupon.id}" in src/data/coupons.json.`)
     }
     seenCouponIds.add(coupon.id)
+
+    if (coupon.bundle) {
+      for (const item of coupon.bundle) {
+        if (seenCouponIds.has(item.id)) {
+          throw new Error(
+            `Duplicate bundled coupon id "${item.id}" in src/data/coupons.json.`,
+          )
+        }
+        seenCouponIds.add(item.id)
+      }
+    }
   }
 
   return data
@@ -44,4 +83,9 @@ function validateContent(data: GameContent): GameContent {
 
 export const gameContent: GameContent = validateContent(
   rawContent as unknown as GameContent,
+)
+
+/** Flat ordered list of all individual vouchers that can live in the wallet */
+export const allWalletCoupons: CouponItem[] = gameContent.coupons.flatMap(
+  expandPrizeToWalletCoupons,
 )

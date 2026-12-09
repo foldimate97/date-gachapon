@@ -8,7 +8,12 @@ import {
   useState,
   type ReactNode,
 } from 'react'
-import { gameContent } from '../data/loadContent'
+import {
+  allWalletCoupons,
+  expandPrizeToWalletCoupons,
+  gameContent,
+  isPrizeOwned,
+} from '../data/loadContent'
 import {
   isEmailAllowed,
   isFirebaseConfigured,
@@ -51,6 +56,7 @@ export interface QuizAnswerResult {
 
 interface GameContextValue {
   content: GameContent
+  allWalletCoupons: CouponItem[]
   isDevMode: boolean
   isFirebaseConfigured: boolean
   storageMode: 'firestore' | 'local'
@@ -260,7 +266,10 @@ export function GameProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const getCouponById = useCallback((couponId: string) => {
-    return gameContent.coupons.find((c) => c.id === couponId)
+    return (
+      allWalletCoupons.find((c) => c.id === couponId) ??
+      gameContent.coupons.find((c) => c.id === couponId)
+    )
   }, [])
 
   const getUnlockedRecord = useCallback(
@@ -275,7 +284,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     if (progress.pendingCapsuleCouponId) {
       ownedIds.add(progress.pendingCapsuleCouponId)
     }
-    return gameContent.coupons.filter((c) => !ownedIds.has(c.id))
+    return gameContent.coupons.filter((c) => !isPrizeOwned(c, ownedIds))
   }, [progress.unlockedCoupons, progress.pendingCapsuleCouponId])
 
   const pendingCoupon = useMemo(() => {
@@ -432,7 +441,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     }
 
     const ownedIds = new Set(current.unlockedCoupons.map((u) => u.couponId))
-    const pool = gameContent.coupons.filter((c) => !ownedIds.has(c.id))
+    const pool = gameContent.coupons.filter((c) => !isPrizeOwned(c, ownedIds))
     if (pool.length === 0) {
       return null
     }
@@ -467,24 +476,27 @@ export function GameProvider({ children }: { children: ReactNode }) {
       return
     }
 
+    const prize = gameContent.coupons.find((c) => c.id === pendingId)
+    const expandedVouchers = prize
+      ? expandPrizeToWalletCoupons(prize)
+      : []
+
     updateProgress((prev) => {
-      const alreadySaved = prev.unlockedCoupons.some(
-        (item) => item.couponId === pendingId,
-      )
+      const existingIds = new Set(prev.unlockedCoupons.map((item) => item.couponId))
+      const now = new Date().toISOString()
+      const newRecords: UnlockedCouponRecord[] = expandedVouchers
+        .filter((v) => !existingIds.has(v.id))
+        .map((v) => ({
+          couponId: v.id,
+          unlockedAt: now,
+          redeemedAt: null,
+        }))
+
       return {
         ...prev,
         pendingCapsuleCouponId: null,
         pendingCapsuleCracked: false,
-        unlockedCoupons: alreadySaved
-          ? prev.unlockedCoupons
-          : [
-              ...prev.unlockedCoupons,
-              {
-                couponId: pendingId,
-                unlockedAt: new Date().toISOString(),
-                redeemedAt: null,
-              },
-            ],
+        unlockedCoupons: [...prev.unlockedCoupons, ...newRecords],
       }
     })
 
@@ -548,24 +560,31 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const devUnlockNext = useCallback(() => {
     const current = progressRef.current
     const owned = new Set(current.unlockedCoupons.map((u) => u.couponId))
-    const nextCoupon = gameContent.coupons.find((c) => !owned.has(c.id))
-    if (!nextCoupon) return
+    const nextPrize = gameContent.coupons.find((c) => !isPrizeOwned(c, owned))
+    if (!nextPrize) return
 
-    updateProgress((prev) => ({
-      ...prev,
-      pendingCapsuleCouponId:
-        prev.pendingCapsuleCouponId === nextCoupon.id
-          ? null
-          : prev.pendingCapsuleCouponId,
-      unlockedCoupons: [
-        ...prev.unlockedCoupons,
-        {
-          couponId: nextCoupon.id,
-          unlockedAt: new Date().toISOString(),
+    const expanded = expandPrizeToWalletCoupons(nextPrize)
+    const now = new Date().toISOString()
+
+    updateProgress((prev) => {
+      const existingIds = new Set(prev.unlockedCoupons.map((u) => u.couponId))
+      const newRecords: UnlockedCouponRecord[] = expanded
+        .filter((v) => !existingIds.has(v.id))
+        .map((v) => ({
+          couponId: v.id,
+          unlockedAt: now,
           redeemedAt: null,
-        },
-      ],
-    }))
+        }))
+
+      return {
+        ...prev,
+        pendingCapsuleCouponId:
+          prev.pendingCapsuleCouponId === nextPrize.id
+            ? null
+            : prev.pendingCapsuleCouponId,
+        unlockedCoupons: [...prev.unlockedCoupons, ...newRecords],
+      }
+    })
   }, [updateProgress])
 
   const devUnlockAll = useCallback(() => {
@@ -574,7 +593,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
         prev.unlockedCoupons.map((u) => [u.couponId, u]),
       )
       const now = new Date().toISOString()
-      const allRecords: UnlockedCouponRecord[] = gameContent.coupons.map(
+      const allRecords: UnlockedCouponRecord[] = allWalletCoupons.map(
         (coupon) =>
           existingMap.get(coupon.id) ?? {
             couponId: coupon.id,
@@ -618,11 +637,10 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
       if (screen === 'reveal') {
         const current = progressRef.current
+        const owned = new Set(current.unlockedCoupons.map((u) => u.couponId))
         const fallbackCoupon =
-          gameContent.coupons.find(
-            (c) =>
-              !current.unlockedCoupons.some((u) => u.couponId === c.id),
-          ) ?? gameContent.coupons[0]
+          gameContent.coupons.find((c) => !isPrizeOwned(c, owned)) ??
+          gameContent.coupons[0]
 
         updateProgress((prev) => ({
           ...prev,
@@ -637,9 +655,12 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
       if (screen === 'redeem') {
         const current = progressRef.current
-        const firstUnlocked = current.unlockedCoupons[0]?.couponId
+        const validIds = new Set(allWalletCoupons.map((c) => c.id))
+        const firstUnlocked = current.unlockedCoupons.find((u) =>
+          validIds.has(u.couponId),
+        )?.couponId
         if (!firstUnlocked) {
-          const first = gameContent.coupons[0]
+          const first = allWalletCoupons[0]
           updateProgress((prev) => ({
             ...prev,
             hasSeenOnboarding: true,
@@ -674,6 +695,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const value = useMemo<GameContextValue>(
     () => ({
       content: gameContent,
+      allWalletCoupons,
       isDevMode,
       isFirebaseConfigured,
       storageMode,

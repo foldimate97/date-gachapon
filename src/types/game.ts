@@ -105,6 +105,14 @@ export interface QuizItem {
 
 export type CouponRarity = 'basic' | 'rare' | 'grand'
 
+export interface CouponBundleItem {
+  id: string
+  eyebrow: string
+  title: string
+  description?: string
+  barcodeCode: string
+}
+
 export interface CouponItem {
   id: string
   eyebrow: string
@@ -121,6 +129,8 @@ export interface CouponItem {
   barcodeCode: string
   walletTheme: WalletTheme
   capsuleStyle: CapsuleStyle
+  /** When set, unlocking this capsule pops up a fanned bundle and saves each voucher separately to the wallet */
+  bundle?: CouponBundleItem[]
 }
 
 export interface GameContent {

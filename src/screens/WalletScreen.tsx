@@ -8,7 +8,7 @@ import { WalletPassCard } from '../components/WalletPassCard'
 
 export function WalletScreen() {
   const {
-    content,
+    allWalletCoupons,
     progress,
     getCouponById,
     openRedeemCoupon,
@@ -171,7 +171,7 @@ export function WalletScreen() {
               </p>
             )}
             <p className="text-[11px] font-medium text-ink-muted/85">
-              {unlocked.length} of {content.coupons.length} holiday coupons
+              {unlocked.length} of {allWalletCoupons.length} holiday vouchers
               unlocked
             </p>
           </div>

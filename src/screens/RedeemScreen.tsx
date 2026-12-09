@@ -22,6 +22,7 @@ function formatRedeemDate(iso: string): string {
 export function RedeemScreen() {
   const {
     content,
+    allWalletCoupons,
     selectedCouponId,
     getCouponById,
     getUnlockedRecord,
@@ -64,7 +65,7 @@ export function RedeemScreen() {
     : null
   const validityText = coupon.validity ?? content.settings.defaultValidity
   const couponOrderNumber =
-    content.coupons.findIndex((c) => c.id === coupon.id) + 1
+    allWalletCoupons.findIndex((c) => c.id === coupon.id) + 1
 
   const handleRedeem = () => {
     setJustRedeemed(true)
@@ -91,7 +92,7 @@ export function RedeemScreen() {
         </button>
 
         <span className="text-[11px] uppercase tracking-[0.18em] text-ink-muted font-semibold">
-          Voucher #{couponOrderNumber} of {content.coupons.length}
+          Voucher #{couponOrderNumber} of {allWalletCoupons.length}
         </span>
       </div>
 
