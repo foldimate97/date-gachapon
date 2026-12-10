@@ -162,10 +162,10 @@ export function RevealScreen() {
       {/* Splitting top halves & burst sparkles */}
       <CapsuleSplitTop style={pendingCoupon.capsuleStyle} />
 
-      {/* Bow-topped scalloped date coupon ticket — OR fanned 3-voucher bundle! */}
+      {/* Bow-topped scalloped date coupon ticket — OR fanned multi-voucher bundle! */}
       <div className="w-full max-w-[314px] relative">
-        {/* Back-left peeking ticket when opening a 3-voucher bundle */}
-        {isBundle && bundleItems[0] && (
+        {/* Back-left peeking ticket when opening a 3+ voucher bundle */}
+        {bundleItems.length >= 3 && bundleItems[0] && (
           <motion.div
             id="bundle-ticket-left"
             aria-hidden="true"
@@ -184,14 +184,14 @@ export function RevealScreen() {
           </motion.div>
         )}
 
-        {/* Back-right peeking ticket when opening a 3-voucher bundle */}
+        {/* Back-right peeking ticket when opening a 2+ voucher bundle */}
         {isBundle && bundleItems[bundleItems.length - 1] && (
           <motion.div
             id="bundle-ticket-right"
             aria-hidden="true"
             initial={{ opacity: 0, scale: 0.62, y: 42, x: 0, rotate: 0 }}
-            animate={{ opacity: 1, scale: 0.93, y: -12, x: 16, rotate: 7 }}
-            transition={{ type: 'spring', stiffness: 155, damping: 16, delay: 0.28 }}
+            animate={{ opacity: 1, scale: 0.94, y: -13, x: 14, rotate: 6.5 }}
+            transition={{ type: 'spring', stiffness: 155, damping: 16, delay: 0.22 }}
             className="pointer-events-none absolute inset-x-2 top-4 bottom-1 rounded-[20px] bg-[#FAF0F3] border-[2px] border-ink/65 px-5 py-3 shadow-md text-right"
           >
             <div className="pointer-events-none absolute inset-1.5 rounded-[14px] border border-dashed border-gold/80" />

@@ -328,10 +328,10 @@
     {
       "id": "c-dessert-run",
       "rarity": "basic",
-      "eyebrow": "3× SWEET ESCAPE",
+      "eyebrow": "2× SWEET ESCAPE",
       "title": "Dessert Run",
       "emoji": "🍰",
-      "description": "Visit your top 3 dessert places in NYC with the sweetest person you know (me)—they are all on me.",
+      "description": "Visit your top 2 dessert places in NYC with the sweetest person you know (me)—they are both on me.",
       "validity": "REDEEMABLE ANYTIME",
       "barcodeCode": "NYC-DESSERT-BUNDLE-02",
       "walletTheme": "blush-ribbon",
@@ -339,21 +339,15 @@
       "bundle": [
         {
           "id": "c-dessert-run-1",
-          "eyebrow": "DESSERT RUN · 1 OF 3",
+          "eyebrow": "DESSERT RUN · 1 OF 2",
           "title": "Dessert Run #1",
           "barcodeCode": "NYC-DESSERT-RUN-01"
         },
         {
           "id": "c-dessert-run-2",
-          "eyebrow": "DESSERT RUN · 2 OF 3",
+          "eyebrow": "DESSERT RUN · 2 OF 2",
           "title": "Dessert Run #2",
           "barcodeCode": "NYC-DESSERT-RUN-02"
-        },
-        {
-          "id": "c-dessert-run-3",
-          "eyebrow": "DESSERT RUN · 3 OF 3",
-          "title": "Dessert Run #3",
-          "barcodeCode": "NYC-DESSERT-RUN-03"
         }
       ]
     },
