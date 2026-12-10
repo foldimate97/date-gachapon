@@ -68,17 +68,17 @@
       "image": null,
       "illustration": "storefront-kiss",
       "options": [
-        { "id": "a", "label": "In front of Carhartt WIP store", "emoji": "🧥", "tone": "gold" },
+        { "id": "a", "label": "What do you mean? It was a peck", "emoji": "💋", "tone": "gold" },
         { "id": "b", "label": "In front of your mom", "emoji": "😳", "tone": "sage" },
-        { "id": "c", "label": "What do you mean? It was a peck", "emoji": "💋", "tone": "blush" }
+        { "id": "c", "label": "In front of Carhartt WIP store", "emoji": "🧥", "tone": "blush" }
       ],
-      "correctOptionId": "a",
+      "correctOptionId": "c",
       "wrongQuips": {
-        "b": "Bold guess—definitely not that brave!",
-        "c": "Who are you kidding? Nice try!"
+        "a": "Who are you kidding? Nice try!",
+        "b": "Bold guess—definitely not that brave!"
       },
       "wrongAlerts": {
-        "c": {
+        "a": {
           "title": "Who are you kidding?",
           "dismissLabel": "Okay, okay... let me try again"
         }
